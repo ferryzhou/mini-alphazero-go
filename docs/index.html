@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>mini-alphazero-go — Interactive System Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --background: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --foreground: #e6edf3;
+    --muted-foreground: #8b949e;
+    --code-foreground: #79c0ff;
+    --primary: #58a6ff;
+    --primary-foreground: #0d1117;
+    --accent: #58a6ff;
+    --success: #3fb950;
+    --warning: #d29922;
+    --error: #f85149;
+    --chart-1: #58a6ff;
+    --chart-2: #3fb950;
+    --chart-3: #d29922;
+    --chart-4: #f85149;
+    --chart-5: #bc8cff;
+    --chart-6: #39c5cf;
+  }
+  :root.light {
+    --background: #f6f8fa;
+    --card: #ffffff;
+    --border: #d0d7de;
+    --foreground: #1f2328;
+    --muted-foreground: #656d76;
+    --code-foreground: #0550ae;
+    --primary: #0969da;
+    --primary-foreground: #ffffff;
+    --accent: #0969da;
+    --success: #1a7f37;
+    --warning: #9a6700;
+    --error: #cf222e;
+    --chart-1: #0969da;
+    --chart-2: #1a7f37;
+    --chart-3: #9a6700;
+    --chart-4: #cf222e;
+    --chart-5: #8250df;
+    --chart-6: #0e7490;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+  @keyframes dashFlow {
+    from { stroke-dashoffset: 28; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes pulseRing {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.16); opacity: 0.35; }
+  }
+  @keyframes popIn {
+    from { transform: scale(0.86); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: dashFlow 1.1s linear infinite;
+  }
+  .flow-paused { animation-play-state: paused; }
+  .pulse-node { transform-origin: center; transform-box: fill-box; animation: pulseRing 1.4s ease-in-out infinite; }
+  .pop-in { animation: popIn 0.25s ease-out; }
+  .tab-btn {
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .board-wood {
+    background: #d8ae5e;
+    border-color: #8c6626;
+  }
+</style>
+<script>
+  try {
+    const saved = localStorage.getItem("azgo-theme");
+    if (saved === "light" || (!saved && window.matchMedia("(prefers-color-scheme: light)").matches)) {
+      document.documentElement.classList.add("light");
+    }
+  } catch (e) {}
+</script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<div class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+
+  <!-- Header -->
+  <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+    <div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <h1 class="text-2xl font-bold tracking-tight">mini-alphazero-go</h1>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--accent)]">High-Level → Low-Level Explorer</span>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] mt-1">
+        How pure self-play Go beats GNU Go L10 on just 4 Xeon vCPUs — interactive architecture, animations, and live simulations.
+      </p>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap text-xs">
+      <span class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono">C++17 + PyTorch</span>
+      <span class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono">187K params</span>
+      <span class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--success)] font-semibold">7×7 vs GNU Go L1: 58%</span>
+      <a href="report.html" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold">Full Report ↗</a>
+      <a href="https://github.com/ferryzhou/mini-alphazero-go" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold">GitHub ↗</a>
+      <button id="theme-toggle" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer" title="Toggle light/dark theme">☀ Light</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav id="tabs" class="flex gap-2 overflow-x-auto pb-1 whitespace-nowrap">
+    <button data-tab="overview" class="tab-btn active px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">0. Overview Loop</button>
+    <button data-tab="planes" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">1. Board &amp; 17 Planes</button>
+    <button data-tab="network" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">2. Neural Net</button>
+    <button data-tab="mcts" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">3. MCTS &amp; Pruning</button>
+    <button data-tab="efficiency" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">4. D4 &amp; Playout Cap</button>
+    <button data-tab="systems" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">5. C++ Engine &amp; Replays</button>
+  </nav>
+
+  <!-- ==================== TAB 0: OVERVIEW LOOP ==================== -->
+  <section id="panel-overview" class="tab-panel space-y-5">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">The Closed-Loop Self-Play System</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Click any node to jump straight into its deep-dive layer, or step through one full learning cycle.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="loop-toggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Pause</button>
+          <button id="loop-step" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer">Next Stage →</button>
+        </div>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <svg id="loop-svg" viewBox="0 0 880 300" class="w-full min-w-[680px] h-auto"></svg>
+      </div>
+
+      <div id="loop-caption" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div id="loop-stage-title" class="text-sm font-bold text-[var(--accent)]"></div>
+          <div id="loop-stage-desc" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
+        </div>
+        <button id="loop-jump" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer">Inspect Layer →</button>
+      </div>
+    </div>
+
+    <!-- Real Benchmark Snapshot -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)] uppercase tracking-wide">Peak Throughput</div>
+        <div class="text-2xl font-bold mt-1 font-mono tabular-nums" style="color:var(--chart-1)">8,313 ev/s</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">5×5 tiny B64 · 4 Xeon vCPUs</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)] uppercase tracking-wide">CPU Bottleneck Split</div>
+        <div class="text-2xl font-bold mt-1 font-mono tabular-nums" style="color:var(--chart-3)">94% / 6%</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">PyTorch NN vs C++ Go + MCTS</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)] uppercase tracking-wide">5×5 Run (3.5 min)</div>
+        <div class="text-2xl font-bold mt-1 font-mono tabular-nums" style="color:var(--success)">6-6 vs L10</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">909 games · 100% vs PureMCTS</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)] uppercase tracking-wide">7×7 Run (9.5 min)</div>
+        <div class="text-2xl font-bold mt-1 font-mono tabular-nums" style="color:var(--success)">7-5 vs L5</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">736 games · beat L10 W+12.5</div>
+      </div>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <h3 class="text-sm font-bold">Real Loss Convergence (Self-Play Only, Zero Human Games)</h3>
+        <div class="flex gap-1.5">
+          <button id="ov-m7" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">7×7 (9.5m)</button>
+          <button id="ov-m5" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer">5×5 (3.5m)</button>
+        </div>
+      </div>
+      <div id="ov-loss-chart" class="w-full overflow-x-auto"></div>
+      <div class="flex flex-wrap gap-4 mt-2 text-xs text-[var(--muted-foreground)]">
+        <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></i>Policy CE</span>
+        <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-4)"></i>Value MSE</span>
+        <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></i>Ownership MSE</span>
+        <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-3)"></i>Score SmoothL1</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 1: BOARD & 17 PLANES ==================== -->
+  <section id="panel-planes" class="tab-panel hidden space-y-5">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">Layer 1: Go Rules &amp; 17-Plane Vision</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">What the neural network literally sees (<code class="font-mono text-[var(--code-foreground)]">cpp/go_board.hpp::extract_features</code>). Click the board to play moves with real captures &amp; ko!</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-preset="midgame" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer preset-btn">Midgame Fight</button>
+          <button data-preset="capture" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer preset-btn">Atari / Capture</button>
+          <button data-preset="ko" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer preset-btn">Simple Ko</button>
+          <button data-preset="empty" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer preset-btn">Clear</button>
+          <button id="pl-pass" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer">Pass</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Interactive Board -->
+        <div class="lg:col-span-5 space-y-2">
+          <div class="rounded-xl p-3 border-2 board-wood">
+            <svg id="plane-board" viewBox="0 0 360 360" class="w-full h-auto cursor-pointer"></svg>
+          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span id="pl-turn-info" class="font-semibold text-[var(--foreground)]"></span>
+            <span id="pl-score-info" class="font-mono"></span>
+          </div>
+          <div id="pl-msg" class="text-xs min-h-[18px] text-[var(--warning)]"></div>
+        </div>
+
+        <!-- 17-Plane Grid Selector + Heatmap -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-xs font-semibold">Click any of the 17 input planes (shape <code class="font-mono text-[var(--code-foreground)]">(17, 5, 5)</code> from <span id="pl-persp-label"></span>'s perspective):</div>
+          </div>
+          <div id="plane-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 flex flex-col sm:flex-row gap-4 items-center">
+            <div id="plane-heatmap" class="grid grid-cols-5 gap-1.5 shrink-0"></div>
+            <div class="space-y-1.5 text-xs">
+              <div id="plane-detail-title" class="text-sm font-bold text-[var(--accent)]"></div>
+              <div id="plane-detail-desc" class="text-[var(--muted-foreground)]"></div>
+              <div class="pt-1 text-[var(--muted-foreground)]">
+                Encoding: <span class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">1.0 = active</span>
+                <span class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] ml-1">0.0 = inactive</span>
+              </div>
+              <div class="text-[var(--muted-foreground)] pt-0.5">
+                Why liberty planes (3–8)? Convolutions struggle to count winding chains of connected stones globally. Pre-computing 1 / 2 / 3+ liberties in C++ gives the tiny net instant tactical sight.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: NEURAL NET ==================== -->
+  <section id="panel-network" class="tab-panel hidden space-y-5">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">Layer 2: AlphaZeroNet &amp; KataGo Global Pooling</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Defined in <code class="font-mono text-[var(--code-foreground)]">azgo/model.py</code>. Toggle preset and board size to inspect live tensor shapes and real measured CPU throughput.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select id="nn-preset" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">
+            <option value="tiny">tiny (b4c48 · 187K)</option>
+            <option value="small">small (b6c64 · 483K)</option>
+          </select>
+          <select id="nn-size" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">
+            <option value="5">5×5 board</option>
+            <option value="7" selected>7×7 board</option>
+            <option value="9">9×9 board</option>
+          </select>
+          <button id="nn-pulse-btn" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Replay Signal</button>
+        </div>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <svg id="nn-svg" viewBox="0 0 900 265" class="w-full min-w-[720px] h-auto"></svg>
+      </div>
+
+      <div id="nn-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Global Pooling vs Local Conv -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">Why KataGo Global Pooling?</h3>
+          <button id="gp-toggle" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer">Toggle Global Pool</button>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <svg id="gp-svg" viewBox="0 0 420 170" class="w-full h-auto"></svg>
+        </div>
+        <p id="gp-desc" class="text-xs text-[var(--muted-foreground)]"></p>
+      </div>
+
+      <!-- Multi-Task Loss Weights -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold">Multi-Task Training Loss (<code class="font-mono text-[var(--code-foreground)]">azgo/train.py</code>)</h3>
+        <div class="space-y-2.5 text-xs">
+          <div class="space-y-1">
+            <div class="flex justify-between"><span><b>Policy Cross-Entropy</b> — match MCTS visit π</span><span class="font-mono">weight 1.0</span></div>
+            <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]"><div class="h-full" style="width:22%;background:var(--chart-1)"></div></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between"><span><b>Value MSE</b> — predict win (+1) / loss (-1)</span><span class="font-mono">weight 1.5</span></div>
+            <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]"><div class="h-full" style="width:33%;background:var(--chart-4)"></div></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between"><span><b>Ownership MSE (KataGo)</b> — every intersection!</span><span class="font-mono">weight 1.5</span></div>
+            <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]"><div class="h-full" style="width:33%;background:var(--chart-2)"></div></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between"><span><b>Score SmoothL1 (KataGo)</b> — margin / N²</span><span class="font-mono">weight 0.5</span></div>
+            <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]"><div class="h-full" style="width:12%;background:var(--chart-3)"></div></div>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-xs text-[var(--muted-foreground)]">
+          <b>Sample-efficiency win:</b> Classic AlphaZero only gets <b>1 bit</b> of outcome feedback per game (`+1` or `-1`). KataGo's ownership head gives <b>49 labels per position on 7×7</b> (which exact intersections end up Black or White), dramatically accelerating credit assignment on CPU!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: MCTS & PRUNING ==================== -->
+  <section id="panel-mcts" class="tab-panel hidden space-y-5">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">Layer 3: PUCT MCTS &amp; Sign-Flipping Backup</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Step through live simulations (<code class="font-mono text-[var(--code-foreground)]">cpp/mcts.hpp</code>). Watch <b>Q + U</b> choose a child, evaluate the leaf, and flip <b>v → −v</b> climbing back to root.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="mcts-step" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Step 1 Sim</button>
+          <button id="mcts-run10" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer">Run 10</button>
+          <button id="mcts-auto" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer">Auto-Play</button>
+          <button id="mcts-reset" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-[var(--muted-foreground)]">Exploration c<sub>init</sub>: <b id="mcts-c-val" class="text-[var(--foreground)] font-mono">1.25</b></span>
+          <input id="mcts-c" type="range" min="0.4" max="3.0" step="0.05" value="1.25" class="accent-[var(--primary)] w-28" />
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="text-[var(--muted-foreground)]">FPU Reduction: <b id="mcts-fpu-val" class="text-[var(--foreground)] font-mono">0.20</b></span>
+          <input id="mcts-fpu" type="range" min="0.0" max="0.6" step="0.05" value="0.20" class="accent-[var(--primary)] w-28" />
+        </label>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[var(--muted-foreground)]">Simulations: <b id="mcts-sims" class="text-[var(--foreground)] font-mono">0</b></span>
+          <span id="mcts-phase-badge" class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] font-semibold">Ready</span>
+        </div>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <svg id="mcts-svg" viewBox="0 0 860 300" class="w-full min-w-[660px] h-auto"></svg>
+      </div>
+
+      <div id="mcts-log" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 font-mono text-xs text-[var(--muted-foreground)]">
+        Click "Step 1 Sim" to watch Selection (max Q+U) → Leaf Evaluation → Sign-Flipping Backup (v → −v).
+      </div>
+    </div>
+
+    <!-- Policy Target Pruning Lab -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold">KataGo Forced Playouts &amp; Policy Target Pruning</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Dirichlet noise forces extra visits onto bad moves at root. Pruning strips forced visits back off so the neural net trains on clean targets <code class="font-mono">π</code>.</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs">
+          <span>Pruning strength <b>k</b>: <span id="prune-k-val" class="font-mono">2.0</span></span>
+          <input id="prune-k" type="range" min="0" max="4" step="0.5" value="2.0" class="accent-[var(--primary)] w-28" />
+        </label>
+      </div>
+      <div id="prune-bars" class="space-y-2.5 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: D4 & PLAYOUT CAP ==================== -->
+  <section id="panel-efficiency" class="tab-panel hidden space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- D4 Symmetries -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">8× Free Data: D<sub>4</sub> Symmetries</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Every Go position yields 8 exact training examples (<code class="font-mono">azgo/symmetry.py</code>). Note <b>PASS</b> never moves!</p>
+          </div>
+          <button id="d4-cycle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">Cycle All 8</button>
+        </div>
+        <div id="d4-buttons" class="grid grid-cols-4 gap-1.5 text-xs"></div>
+        <div class="grid grid-cols-2 gap-3 items-center">
+          <div class="rounded-xl p-2 border-2 board-wood">
+            <svg id="d4-board" viewBox="0 0 220 220" class="w-full h-auto"></svg>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5">
+              <div class="font-semibold mb-1">Active Transform</div>
+              <div id="d4-info" class="font-mono text-[var(--accent)]"></div>
+              <div id="d4-inv" class="text-[var(--muted-foreground)] mt-0.5"></div>
+            </div>
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5">
+              <div class="font-semibold mb-1">Ownership + Policy Move</div>
+              <div id="d4-policy-txt" class="text-[var(--muted-foreground)] font-mono"></div>
+              <div class="mt-1.5 flex items-center justify-between">
+                <span>PASS logit (index 25):</span>
+                <span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--success)]">unchanged</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playout Cap Randomization -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">Playout Cap Randomization</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">25% full searches train the net; 75% fast searches finish games cheaply.</p>
+          </div>
+          <button id="pcr-reroll" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer shrink-0">Reroll 32 Moves</button>
+        </div>
+
+        <label class="flex items-center justify-between gap-2 text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+          <span>Full-cap probability <b>p<sub>full</sub></b>: <span id="pcr-p-val" class="font-mono font-bold text-[var(--accent)]">0.25</span></span>
+          <input id="pcr-p" type="range" min="0.1" max="1.0" step="0.05" value="0.25" class="accent-[var(--primary)] w-36" />
+        </label>
+
+        <div id="pcr-grid" class="grid grid-cols-8 gap-1.5"></div>
+        <div id="pcr-stats" class="grid grid-cols-3 gap-2 text-xs"></div>
+
+        <div class="pt-1 border-t border-[var(--border)]">
+          <div class="text-xs font-semibold mb-1.5">KataGo Dynamic Replay Window (<code class="font-mono">min_window × (total/min_window)^0.75</code>)</div>
+          <div id="win-chart" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: C++ ENGINE & REAL REPLAYS ==================== -->
+  <section id="panel-systems" class="tab-panel hidden space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Arena Memory Layout -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-lg font-bold">Layer 5: Inside C++ Memory &amp; Batching</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Zero per-node <code class="font-mono">new/delete</code>. One contiguous arena reset with <code class="font-mono">clear()</code> (<code class="font-mono">cpp/mcts.hpp</code>).</p>
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 460 185" class="w-full h-auto">
+            <text x="10" y="20" fill="var(--foreground)" font-size="12" font-weight="700">MCTSTree Arena (contiguous vectors)</text>
+            <text x="10" y="42" fill="var(--muted-foreground)" font-size="12">nodes[]:</text>
+            <rect x="78" y="28" width="68" height="24" rx="5" fill="var(--chart-1)" opacity="0.25" stroke="var(--chart-1)"/>
+            <text x="112" y="44" fill="var(--foreground)" font-size="12" text-anchor="middle" font-family="monospace">Node 0</text>
+            <rect x="150" y="28" width="68" height="24" rx="5" fill="var(--chart-1)" opacity="0.25" stroke="var(--chart-1)"/>
+            <text x="184" y="44" fill="var(--foreground)" font-size="12" text-anchor="middle" font-family="monospace">Node 1</text>
+            <rect x="222" y="28" width="68" height="24" rx="5" fill="var(--chart-1)" opacity="0.25" stroke="var(--chart-1)"/>
+            <text x="256" y="44" fill="var(--foreground)" font-size="12" text-anchor="middle" font-family="monospace">Node 2</text>
+            <rect x="294" y="28" width="68" height="24" rx="5" fill="var(--chart-1)" opacity="0.12" stroke="var(--border)" stroke-dasharray="3 3"/>
+            <text x="328" y="44" fill="var(--muted-foreground)" font-size="12" text-anchor="middle" font-family="monospace">...</text>
+
+            <text x="10" y="78" fill="var(--muted-foreground)" font-size="12">edges[]:</text>
+            <rect x="78" y="64" width="52" height="24" rx="5" fill="var(--chart-2)" opacity="0.25" stroke="var(--chart-2)"/>
+            <text x="104" y="80" fill="var(--foreground)" font-size="12" text-anchor="middle" font-family="monospace">e0</text>
+            <rect x="134" y="64" width="52" height="24" rx="5" fill="var(--chart-2)" opacity="0.25" stroke="var(--chart-2)"/>
+            <text x="160" y="80" fill="var(--foreground)" font-size="12" text-anchor="middle" font-family="monospace">e1</text>
+            <rect x="190" y="64" width="52" height="24" rx="5" fill="var(--chart-2)" opacity="0.25" stroke="var(--chart-2)"/>
+            <text x="216" y="80" fill="var(--foreground)" font-size="12" text-anchor="middle" font-family="monospace">e2</text>
+            <rect x="246" y="64" width="52" height="24" rx="5" fill="var(--chart-2)" opacity="0.25" stroke="var(--chart-2)"/>
+            <text x="272" y="80" fill="var(--foreground)" font-size="12" text-anchor="middle" font-family="monospace">e3</text>
+            <rect x="302" y="64" width="60" height="24" rx="5" fill="var(--chart-2)" opacity="0.12" stroke="var(--border)" stroke-dasharray="3 3"/>
+            <text x="332" y="80" fill="var(--muted-foreground)" font-size="12" text-anchor="middle" font-family="monospace">...</text>
+
+            <text x="10" y="118" fill="var(--foreground)" font-size="12" font-weight="700">BatchedSelfPlay (B=64 games in lockstep)</text>
+            <rect x="10" y="128" width="128" height="32" rx="6" fill="var(--chart-3)" opacity="0.22" stroke="var(--chart-3)"/>
+            <text x="74" y="148" fill="var(--foreground)" font-size="12" text-anchor="middle">C++ step × 64 (3%)</text>
+            <path d="M138 144 L162 144" stroke="var(--foreground)" stroke-width="2" class="flow-line"/>
+            <rect x="164" y="128" width="170" height="32" rx="6" fill="var(--chart-1)" opacity="0.25" stroke="var(--chart-1)"/>
+            <text x="249" y="148" fill="var(--foreground)" font-size="12" text-anchor="middle">PyTorch AVX2 (94%)</text>
+            <path d="M334 144 L358 144" stroke="var(--foreground)" stroke-width="2" class="flow-line"/>
+            <rect x="360" y="128" width="90" height="32" rx="6" fill="var(--chart-2)" opacity="0.22" stroke="var(--chart-2)"/>
+            <text x="405" y="148" fill="var(--foreground)" font-size="12" text-anchor="middle">backup (3%)</text>
+          </svg>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]">
+          Zero-copy <code class="font-mono">ctypes</code> pointer handoff into NumPy/PyTorch keeps C++ overhead under <b>7%</b> across every board size!
+        </div>
+      </div>
+
+      <!-- CPU Time Split Bar Chart -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold">Measured Throughput &amp; NN% Share (<code class="font-mono">cpu_benchmark.json</code>)</h3>
+        <div id="sys-bench-bars" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Real Game Replay Showcase -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold">Proof It Works: Real Games vs GNU Go</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Recorded directly from our CPU-trained checkpoints with live captures, winrate, top-5 MCTS heatmap, and final Tromp-Taylor ownership.</p>
+        </div>
+        <select id="rp-select" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold"></select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <div class="md:col-span-5 space-y-2.5">
+          <div class="rounded-xl p-2.5 border-2 board-wood">
+            <svg id="rp-board" viewBox="0 0 380 380" class="w-full h-auto"></svg>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="rp-first" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">|&lt;</button>
+            <button id="rp-prev" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">&lt;</button>
+            <button id="rp-play" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Play</button>
+            <button id="rp-next" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">&gt;</button>
+            <button id="rp-last" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer">&gt;|</button>
+            <input id="rp-slider" type="range" min="0" max="0" value="0" class="accent-[var(--primary)] flex-1 min-w-[90px]" />
+          </div>
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+            <span id="rp-move-lbl"></span>
+            <span id="rp-last-lbl"></span>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 space-y-3">
+          <div id="rp-meta" class="text-sm font-semibold"></div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span id="rp-wr-b">Black —</span>
+              <span class="text-[var(--muted-foreground)]">Estimated Winrate</span>
+              <span id="rp-wr-w">White —</span>
+            </div>
+            <div class="h-3 rounded-full overflow-hidden border border-[var(--border)] flex bg-[#f1f5f9]">
+              <div id="rp-wr-bar" class="h-full transition-all duration-200" style="width:50%;background:#1e293b"></div>
+            </div>
+          </div>
+          <div id="rp-wr-chart" class="w-full"></div>
+          <div class="flex gap-4 text-xs flex-wrap">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="rp-chk-pol" checked class="accent-[var(--primary)]" /> Top-5 MCTS visits</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="rp-chk-own" class="accent-[var(--primary)]" /> Final ownership map</label>
+          </div>
+          <div>
+            <div class="text-xs text-[var(--muted-foreground)] mb-1.5">AlphaZero top-5 candidate moves (next turn):</div>
+            <div id="rp-top" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const REAL = {"bench":[[5,"tiny",187349,16,0,2767.8,96.4],[5,"tiny",187349,32,0,4402.8,95.7],[5,"tiny",187349,32,1,5136.2,95.0],[5,"tiny",187349,64,0,6304.8,94.4],[5,"small",483397,32,0,2779.7,97.3],[7,"tiny",187349,16,0,2345.5,96.4],[7,"tiny",187349,32,0,3531.6,95.4],[7,"tiny",187349,32,1,4443.4,93.9],[7,"tiny",187349,64,0,3819.4,94.6],[7,"small",483397,32,0,2035.6,97.1],[7,"small",483397,64,0,2274.8,97.3],[9,"tiny",187349,32,0,2740.8,95.3],[9,"small",483397,32,0,1521.9,97.4]],"m7":[[46.1,3.4051,0.684,0.4177,0.0089,4939.8,82],[64.2,3.112,0.7709,0.5,0.016,5120.6,110],[89.8,3.0584,0.728,0.532,0.0159,4981.6,152],[118.8,2.9724,0.6691,0.5314,0.0241,4834.1,179],[131.9,2.9377,0.624,0.5172,0.0288,4971.2,208],[175.5,2.9487,0.6444,0.5241,0.0246,5271.3,249],[201.1,2.8935,0.6557,0.5242,0.0242,5459.9,280],[222.0,2.9213,0.6398,0.5364,0.027,5537.9,309],[246.1,2.8888,0.5854,0.5238,0.0249,5422.4,338],[260.4,2.8305,0.5535,0.535,0.0266,5411.6,366],[301.3,2.7884,0.5564,0.5292,0.0296,5605.1,398],[318.6,2.7732,0.546,0.514,0.0285,5458.5,434],[344.9,2.7687,0.5463,0.5128,0.0297,5589.3,467],[365.3,2.7567,0.5408,0.5177,0.0301,5430.0,495],[382.6,2.7581,0.5009,0.4981,0.0273,5109.9,524],[424.7,2.693,0.5147,0.4862,0.0276,5560.6,559],[445.2,2.6743,0.5229,0.468,0.0246,5290.5,591],[466.1,2.612,0.5223,0.4598,0.0233,5492.7,618],[488.6,2.6219,0.4938,0.4544,0.0224,5362.0,646],[510.2,2.6085,0.5022,0.4594,0.0216,5390.5,677],[541.9,2.6239,0.5013,0.4485,0.0221,5685.0,705],[567.4,2.5844,0.529,0.4435,0.0214,5450.7,736]],"m5":[[11.8,2.8733,0.8191,0.5355,0.013,7976.5,89],[20.2,2.5421,0.7162,0.5467,0.0169,7770.4,129],[25.2,2.4586,0.6155,0.5651,0.0342,7321.0,170],[33.8,2.3968,0.5826,0.5667,0.0383,7821.8,227],[48.4,2.3933,0.5286,0.5542,0.0295,7747.9,268],[56.1,2.3427,0.5791,0.547,0.0305,7622.0,303],[63.2,2.3261,0.581,0.5482,0.0283,7907.8,339],[69.9,2.2759,0.5904,0.5425,0.036,7752.7,374],[81.7,2.24,0.5341,0.5274,0.036,8055.8,412],[88.9,2.2501,0.5196,0.5427,0.0326,7859.5,455],[98.8,2.2199,0.483,0.5318,0.0292,7764.5,493],[105.7,2.2273,0.4953,0.5433,0.0319,7985.9,531],[118.8,2.1558,0.4321,0.5198,0.0323,7705.9,566],[127.4,2.1375,0.497,0.5319,0.0331,7773.9,600],[134.7,2.1192,0.4352,0.5189,0.0294,7535.7,633],[141.4,2.0813,0.4177,0.5049,0.0291,7356.8,664],[153.7,2.0819,0.459,0.5108,0.0314,8106.7,698],[163.0,2.0273,0.4419,0.5082,0.0313,7961.3,734],[169.3,2.0337,0.4542,0.5166,0.0288,8313.1,769],[177.8,1.9903,0.3872,0.4812,0.0273,7547.8,800],[191.2,1.9723,0.4276,0.4898,0.028,6878.8,834],[200.1,1.9645,0.4253,0.5003,0.0294,7512.7,868],[207.1,1.9688,0.4196,0.4889,0.0271,7748.2,903],[210.5,1.9584,0.4324,0.4908,0.0282,8145.7,909]],"games":[{"t":"7×7: GNU Go L10 vs AlphaZero (W+12.5)","n":7,"k":7.5,"pb":"GNU Go L10","pw":"AlphaZero","re":"W+12.5","o":[[-1,-1,-1,1,1,1,0],[-1,-1,1,1,1,-1,0],[-1,-1,-1,1,-1,-1,0],[-1,-1,-1,1,-1,1,-1],[-1,-1,-1,1,-1,1,0],[-1,-1,-1,1,0,0,1],[-1,1,1,1,1,1,1]],"m":[["B",24,null,[]],["W",37,0.5875,[[37,16,0.124],[33,13,0.101],[29,10,0.077],[38,10,0.077],[19,9,0.07]]],["B",38,null,[]],["W",30,0.5897,[[30,16,0.126],[29,16,0.126],[45,11,0.087],[39,11,0.087],[23,10,0.079]]],["B",31,null,[]],["W",23,0.5361,[[23,23,0.181],[15,16,0.126],[9,16,0.126],[16,15,0.118],[22,15,0.118]]],["B",17,null,[]],["W",16,0.5345,[[16,23,0.181],[15,17,0.134],[22,16,0.126],[9,16,0.126],[39,13,0.102]]],["B",9,null,[]],["W",8,0.4972,[[8,48,0.378],[22,25,0.197],[15,17,0.134],[10,17,0.134],[39,8,0.063]]],["B",10,null,[]],["W",15,0.4688,[[15,25,0.197],[36,21,0.165],[29,16,0.126],[2,16,0.126],[22,16,0.126]]],["B",44,null,[]],["W",36,0.4882,[[36,29,0.228],[43,26,0.205],[29,20,0.158],[2,14,0.11],[45,12,0.095]]],["B",43,null,[]],["W",45,0.4358,[[45,20,0.158],[2,14,0.11],[33,14,0.11],[29,14,0.11],[42,13,0.102]]],["B",46,null,[]],["W",2,0.4914,[[2,23,0.181],[42,18,0.142],[29,10,0.079],[21,9,0.071],[28,7,0.055]]],["B",3,null,[]],["W",1,0.5063,[[1,19,0.15],[29,14,0.11],[42,12,0.095],[21,10,0.079],[28,10,0.079]]],["B",35,null,[]],["W",28,0.4102,[[28,61,0.48],[29,24,0.189],[12,11,0.087],[22,7,0.055],[7,1,0.008]]],["B",45,null,[]],["W",19,0.3906,[[19,19,0.15],[12,16,0.126],[26,16,0.126],[21,14,0.11],[22,13,0.102]]],["B",33,null,[]],["W",18,0.3968,[[18,27,0.213],[12,23,0.181],[26,20,0.158],[11,15,0.118],[25,15,0.118]]],["B",11,null,[]],["W",12,0.3708,[[12,44,0.346],[25,37,0.291],[26,25,0.197],[0,1,0.008],[7,1,0.008]]],["B",5,null,[]],["W",25,0.2286,[[25,30,0.236],[26,25,0.197],[13,16,0.126],[20,15,0.118],[29,14,0.11]]],["B",26,null,[]],["W",32,0.2757,[[32,28,0.221],[20,27,0.213],[27,22,0.173],[13,21,0.165],[29,12,0.095]]],["B",47,null,[]],["W",27,0.1237,[[27,18,0.142],[20,15,0.118],[21,15,0.118],[29,15,0.118],[39,15,0.118]]],["B",41,null,[]],["W",42,0.1099,[[42,16,0.126],[13,15,0.118],[21,15,0.118],[14,15,0.118],[39,15,0.118]]],["B",49,null,[]],["W",49,0.0149,[[49,569,0.867],[39,12,0.018],[13,10,0.015],[35,10,0.015],[40,9,0.014]]]]},{"t":"7×7: AlphaZero vs GNU Go L5 (B+3.5)","n":7,"k":7.5,"pb":"AlphaZero","pw":"GNU Go L5","re":"B+3.5","o":[[-1,-1,-1,-1,0,1,0],[-1,-1,-1,-1,-1,-1,-1],[-1,1,-1,-1,1,1,-1],[-1,1,1,1,1,1,-1],[-1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1]],"m":[["B",24,0.5845,[[24,14,0.11],[31,11,0.087],[25,8,0.063],[23,8,0.063],[18,7,0.055]]],["W",16,null,[]],["B",23,0.5468,[[23,27,0.213],[18,18,0.142],[17,16,0.126],[10,15,0.118],[30,12,0.095]]],["W",17,null,[]],["B",18,0.5325,[[18,23,0.181],[15,16,0.126],[25,16,0.126],[32,16,0.126],[26,13,0.102]]],["W",11,null,[]],["B",19,0.5169,[[19,28,0.221],[15,19,0.15],[25,16,0.126],[26,15,0.118],[12,14,0.11]]],["W",12,null,[]],["B",15,0.5426,[[15,22,0.173],[29,14,0.11],[22,10,0.079],[10,10,0.079],[8,9,0.071]]],["W",25,null,[]],["B",26,0.6115,[[26,55,0.433],[32,24,0.189],[9,17,0.134],[33,13,0.102],[10,7,0.055]]],["W",8,null,[]],["B",22,0.5994,[[22,22,0.173],[32,19,0.15],[29,18,0.142],[9,17,0.134],[10,14,0.11]]],["W",32,null,[]],["B",33,0.4407,[[33,63,0.496],[9,9,0.071],[10,8,0.063],[39,5,0.039],[40,5,0.039]]],["W",7,null,[]],["B",39,0.7489,[[39,37,0.291],[9,30,0.236],[10,22,0.173],[31,14,0.11],[38,10,0.079]]],["W",13,null,[]],["B",9,0.7817,[[9,24,0.189],[10,18,0.142],[31,15,0.118],[30,14,0.11],[29,13,0.102]]],["W",10,null,[]],["B",31,0.7857,[[31,21,0.165],[14,16,0.126],[29,16,0.126],[30,16,0.126],[37,15,0.118]]],["W",14,null,[]],["B",29,0.722,[[29,17,0.134],[21,16,0.126],[30,16,0.126],[37,16,0.126],[36,16,0.126]]],["W",21,null,[]],["B",37,0.7431,[[37,25,0.197],[25,16,0.126],[35,16,0.126],[28,16,0.126],[36,16,0.126]]],["W",28,null,[]],["B",35,0.77,[[35,28,0.221],[25,16,0.126],[36,16,0.126],[20,16,0.126],[43,12,0.095]]],["W",20,null,[]],["B",2,0.7675,[[2,48,0.378],[25,14,0.11],[5,12,0.095],[47,12,0.095],[27,11,0.087]]],["W",3,null,[]],["B",1,0.7333,[[1,31,0.244],[27,20,0.158],[5,16,0.126],[25,13,0.102],[47,13,0.102]]],["W",0,null,[]],["B",25,0.7283,[[25,37,0.291],[9,25,0.197],[27,18,0.142],[47,12,0.095],[5,11,0.087]]],["W",27,null,[]],["B",34,0.6779,[[34,32,0.252],[47,23,0.181],[9,21,0.165],[41,18,0.142],[5,12,0.095]]],["W",49,null,[]],["B",9,0.7353,[[9,35,0.273],[5,23,0.18],[47,22,0.172],[41,14,0.109],[40,12,0.094]]],["W",2,null,[]],["B",5,0.7895,[[5,21,0.165],[43,15,0.118],[46,15,0.118],[47,15,0.118],[40,15,0.118]]],["W",49,null,[]],["B",49,0.9493,[[49,76,0.864],[6,1,0.011],[30,1,0.011],[4,1,0.011],[46,1,0.011]]]]},{"t":"5×5: AlphaZero vs GNU Go L10 (B+2.5)","n":5,"k":2.5,"pb":"AlphaZero","pw":"GNU Go L10","re":"B+2.5","o":[[0,0,0,0,0],[0,1,1,-1,0],[1,1,1,-1,0],[0,1,1,1,0],[0,-1,1,-1,0]],"m":[["B",12,0.6551,[[12,18,0.142],[7,16,0.126],[11,16,0.126],[13,16,0.126],[16,16,0.126]]],["W",17,null,[]],["B",16,0.6972,[[16,51,0.402],[18,32,0.252],[8,12,0.095],[11,11,0.087],[6,8,0.063]]],["W",11,null,[]],["B",6,0.7385,[[6,35,0.276],[18,32,0.252],[7,31,0.244],[13,12,0.095],[8,8,0.063]]],["W",13,null,[]],["B",7,0.6591,[[7,93,0.732],[10,12,0.095],[8,3,0.024],[18,3,0.024],[3,1,0.008]]],["W",21,null,[]],["B",10,0.7627,[[10,47,0.37],[15,37,0.291],[18,20,0.158],[8,11,0.087],[5,1,0.008]]],["W",8,null,[]],["B",18,0.7823,[[18,93,0.732],[3,4,0.032],[23,4,0.032],[22,4,0.032],[19,3,0.024]]],["W",23,null,[]],["B",22,0.8221,[[22,78,0.614],[19,34,0.268],[3,2,0.016],[14,2,0.016],[4,1,0.008]]],["W",25,null,[]],["B",25,0.9781,[[25,242,0.656],[17,25,0.068],[20,24,0.065],[24,24,0.065],[19,23,0.062]]]]}]};
+const COLS = "ABCDEFGHJKLMNOPQRST";
+const actToCoord = (a, n) => (a < 0 || a >= n * n) ? "pass" : COLS[a % n] + (Math.floor(a / n) + 1);
+
+// ========= TAB SWITCHING =========
+function switchTab(name) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+  document.getElementById("panel-" + name).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+// ========= TAB 0: ANIMATED SELF-PLAY LOOP =========
+const LOOP_STAGES = [
+  { id: "board", x: 110, y: 120, w: 145, h: 68, title: "GoBoard (C++)", sub: "17×N×N features", color: "var(--chart-2)", tab: "planes",
+    desc: "Fast stack-allocated Tromp-Taylor rules engine runs B=64 games simultaneously and extracts 17 tactical planes (liberties, ko, last 4 moves, legality) from side-to-play's perspective." },
+  { id: "nn", x: 315, y: 120, w: 155, h: 68, title: "AlphaZeroNet", sub: "PyTorch AVX2 (94%)", color: "var(--chart-1)", tab: "network",
+    desc: "One vectorized batch forward pass evaluates all 64 leaves at once. Global pooling shares whole-board context, outputting policy logits, win value, ownership, and score margin." },
+  { id: "mcts", x: 530, y: 120, w: 145, h: 68, title: "PUCT MCTS", sub: "Forced playouts", color: "var(--chart-3)", tab: "mcts",
+    desc: "C++ arena tree selects max(Q+U), expands leaves, flips value sign v→−v on backup, and applies KataGo policy target pruning at noisy full-cap roots." },
+  { id: "buf", x: 735, y: 120, w: 135, h: 68, title: "ReplayBuffer", sub: "D4 Symmetries ×8", color: "var(--chart-5)", tab: "efficiency",
+    desc: "Only full-cap moves enter the dynamic-window ring buffer. When games end, Tromp-Taylor labels exact value/ownership/score. Each batch applies random D4 rotations & flips." },
+  { id: "train", x: 420, y: 245, w: 220, h: 56, title: "AdamW Multi-Task Update", sub: "π + 1.5v + 1.5own + 0.5score", color: "var(--chart-4)", tab: "network",
+    desc: "Mini-batch SGD updates the ResNet weights using all 4 heads simultaneously (dense ownership gives N²× more gradient per game!). Updated weights immediately feed self-play." }
+];
+let loopIdx = 0, loopPlaying = true, loopTimer = null;
+
+function renderLoopSVG() {
+  const svg = document.getElementById("loop-svg");
+  const cls = loopPlaying ? "flow-line" : "flow-line flow-paused";
+  let out = `
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/>
+    </marker></defs>
+    <!-- Forward connectors -->
+    <line x1="183" y1="120" x2="233" y2="120" stroke="var(--chart-2)" stroke-width="2.5" class="${cls}" marker-end="url(#arr)"/>
+    <line x1="393" y1="120" x2="453" y2="120" stroke="var(--chart-1)" stroke-width="2.5" class="${cls}" marker-end="url(#arr)"/>
+    <line x1="603" y1="120" x2="663" y2="120" stroke="var(--chart-3)" stroke-width="2.5" class="${cls}" marker-end="url(#arr)"/>
+    <!-- Buffer -> Train -->
+    <path d="M 735 154 L 735 245 L 535 245" fill="none" stroke="var(--chart-5)" stroke-width="2.5" class="${cls}" marker-end="url(#arr)"/>
+    <text x="642" y="236" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">random D4 batch</text>
+    <!-- Train -> NN -->
+    <path d="M 310 245 L 315 245 L 315 159" fill="none" stroke="var(--chart-4)" stroke-width="2.5" class="${cls}" marker-end="url(#arr)"/>
+    <text x="255" y="218" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">new weights</text>
+    <!-- MCTS -> Board (commit move) -->
+    <path d="M 530 86 L 530 42 L 110 42 L 110 81" fill="none" stroke="var(--chart-3)" stroke-width="2" class="${cls}" marker-end="url(#arr)"/>
+    <text x="320" y="34" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">commit move &amp; advance game (repeat until 2 passes)</text>
+  `;
+  LOOP_STAGES.forEach((s, i) => {
+    const active = i === loopIdx;
+    out += `<g class="cursor-pointer" data-loop-i="${i}">
+      ${active ? `<rect x="${s.x - s.w/2 - 5}" y="${s.y - s.h/2 - 5}" width="${s.w + 10}" height="${s.h + 10}" rx="15" fill="none" stroke="${s.color}" stroke-width="2" class="pulse-node"/>` : ""}
+      <rect x="${s.x - s.w/2}" y="${s.y - s.h/2}" width="${s.w}" height="${s.h}" rx="12"
+        fill="var(--background)" stroke="${active ? s.color : "var(--border)"}" stroke-width="${active ? 2.5 : 1.5}"/>
+      <text x="${s.x}" y="${s.y - 4}" fill="var(--foreground)" font-size="13" font-weight="700" text-anchor="middle">${s.title}</text>
+      <text x="${s.x}" y="${s.y + 15}" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">${s.sub}</text>
+    </g>`;
+  });
+  svg.innerHTML = out;
+  svg.querySelectorAll("[data-loop-i]").forEach(g => g.addEventListener("click", () => {
+    const st = LOOP_STAGES[Number(g.dataset.loopI)];
+    loopIdx = Number(g.dataset.loopI);
+    renderLoopSVG();
+    switchTab(st.tab);
+  }));
+  const cur = LOOP_STAGES[loopIdx];
+  document.getElementById("loop-stage-title").textContent = `Stage ${loopIdx + 1}/5: ${cur.title}`;
+  document.getElementById("loop-stage-desc").textContent = cur.desc;
+  document.getElementById("loop-jump").onclick = () => switchTab(cur.tab);
+}
+function startLoopTimer() {
+  if (loopTimer) clearInterval(loopTimer);
+  loopTimer = setInterval(() => { if (loopPlaying) { loopIdx = (loopIdx + 1) % LOOP_STAGES.length; renderLoopSVG(); } }, 2800);
+}
+document.getElementById("loop-toggle").onclick = e => {
+  loopPlaying = !loopPlaying;
+  e.target.textContent = loopPlaying ? "Pause" : "Play";
+  renderLoopSVG();
+};
+document.getElementById("loop-step").onclick = () => {
+  loopPlaying = false;
+  document.getElementById("loop-toggle").textContent = "Play";
+  loopIdx = (loopIdx + 1) % LOOP_STAGES.length;
+  renderLoopSVG();
+};
+
+function renderOverviewLoss(key) {
+  const rows = REAL[key];
+  const W = 760, H = 195, padL = 44, padR = 16, padT = 14, padB = 28;
+  const maxX = rows[rows.length - 1][0];
+  let maxY = 1.0;
+  rows.forEach(r => { maxY = Math.max(maxY, r[1], r[2], r[3], r[4]); });
+  maxY = Math.ceil(maxY * 2) / 2;
+  const sx = t => padL + (t / maxX) * (W - padL - padR);
+  const sy = y => padT + (1 - y / maxY) * (H - padT - padB);
+  const series = [
+    { col: 1, color: "var(--chart-1)" },
+    { col: 2, color: "var(--chart-4)" },
+    { col: 3, color: "var(--chart-2)" },
+    { col: 4, color: "var(--chart-3)" }
+  ];
+  let out = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY * i) / 4, y = sy(v);
+    out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+    out += `<text x="${padL-6}" y="${y+4}" fill="var(--muted-foreground)" font-size="12" text-anchor="end">${v.toFixed(1)}</text>`;
+  }
+  for (let i = 0; i <= 4; i++) {
+    const t = (maxX * i) / 4;
+    out += `<text x="${sx(t)}" y="${H-6}" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">${t < 120 ? Math.round(t)+"s" : (t/60).toFixed(1)+"m"}</text>`;
+  }
+  series.forEach(s => {
+    const d = rows.map((r, i) => `${i===0?"M":"L"}${sx(r[0]).toFixed(1)},${sy(r[s.col]).toFixed(1)}`).join(" ");
+    out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  });
+  document.getElementById("ov-loss-chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-auto">${out}</svg>`;
+}
+document.getElementById("ov-m7").onclick = () => {
+  document.getElementById("ov-m7").className = "px-2.5 py-1 rounded text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+  document.getElementById("ov-m5").className = "px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer";
+  renderOverviewLoss("m7");
+};
+document.getElementById("ov-m5").onclick = () => {
+  document.getElementById("ov-m5").className = "px-2.5 py-1 rounded text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+  document.getElementById("ov-m7").className = "px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer";
+  renderOverviewLoss("m5");
+};
+
+// ========= TAB 1: INTERACTIVE 5x5 GO BOARD & 17 PLANES =========
+const PN = 5;
+const PLANE_META = [
+  ["0: Self Stones", "All stones belonging to the player to move."],
+  ["1: Opp Stones", "All stones belonging to the opponent."],
+  ["2: Empty", "Unoccupied intersections on the board."],
+  ["3: Self 1 Lib", "Own groups in ATARI (1 liberty left — capture danger!)."],
+  ["4: Self 2 Lib", "Own groups with exactly 2 liberties."],
+  ["5: Self 3+ Lib", "Healthy own groups with 3 or more liberties."],
+  ["6: Opp 1 Lib", "Enemy groups in ATARI (can be captured next move!)."],
+  ["7: Opp 2 Lib", "Enemy groups with exactly 2 liberties."],
+  ["8: Opp 3+ Lib", "Healthy enemy groups with 3 or more liberties."],
+  ["9: Simple Ko", "Single forbidden immediate recapture intersection."],
+  ["10: Last Move 1", "Most recent on-board move played."],
+  ["11: Last Move 2", "2nd most recent on-board move."],
+  ["12: Last Move 3", "3rd most recent on-board move."],
+  ["13: Last Move 4", "4th most recent on-board move."],
+  ["14: Prev = Pass", "All 1s if the immediately preceding move was PASS."],
+  ["15: To Play = B", "All 1s when Black is to move, 0s for White."],
+  ["16: Legal Mask", "All legal on-board intersections for current player."]
+];
+let pState = { grid: [], toPlay: 1, ko: -1, lastMoves: [-1,-1,-1,-1], prevPass: false, activePlane: 6 };
+
+function pNeighbors(r, c) {
+  const out = [];
+  if (r > 0) out.push([r-1, c]);
+  if (r+1 < PN) out.push([r+1, c]);
+  if (c > 0) out.push([r, c-1]);
+  if (c+1 < PN) out.push([r, c+1]);
+  return out;
+}
+function pGroupLibs(grid, r, c) {
+  const col = grid[r][c];
+  const seen = new Set([r*PN+c]), libs = new Set(), stones = [];
+  const st = [[r, c]];
+  while (st.length) {
+    const [cr, cc] = st.pop();
+    stones.push([cr, cc]);
+    for (const [nr, nc] of pNeighbors(cr, cc)) {
+      if (grid[nr][nc] === 0) libs.add(nr*PN+nc);
+      else if (grid[nr][nc] === col && !seen.has(nr*PN+nc)) { seen.add(nr*PN+nc); st.push([nr, nc]); }
+    }
+  }
+  return { stones, libs };
+}
+function loadPlanePreset(name) {
+  let g = Array.from({length: PN}, () => Array(PN).fill(0));
+  pState.ko = -1; pState.prevPass = false; pState.lastMoves = [-1,-1,-1,-1]; pState.toPlay = 1;
+  if (name === "midgame") {
+    g[2][2] = 1; g[1][2] = 1; g[2][1] = 2; g[3][2] = 2; g[2][3] = 2; g[1][1] = 1; g[3][1] = 2; g[0][2] = 2;
+    pState.lastMoves = [0*5+2, 1*5+1, 2*5+3, 2*5+2];
+    pState.activePlane = 6;
+  } else if (name === "capture") {
+    g[2][2] = 2; g[1][2] = 1; g[3][2] = 1; g[2][1] = 1;
+    pState.lastMoves = [2*5+1, 2*5+2, 3*5+2, 1*5+2];
+    pState.activePlane = 6;
+  } else if (name === "ko") {
+    g[1][2] = 1; g[3][2] = 1; g[2][3] = 1;
+    g[1][1] = 2; g[3][1] = 2; g[2][0] = 2; g[2][2] = 2;
+    pState.ko = 2*5+1; pState.lastMoves = [2*5+2, 2*5+1, 3*5+2, 1*5+2];
+    pState.activePlane = 9;
+  } else {
+    pState.activePlane = 16;
+  }
+  pState.grid = g;
+  document.getElementById("pl-msg").textContent = "";
+  renderPlanesTab();
+}
+function pIsLegal(r, c) {
+  if (pState.grid[r][c] !== 0 || r*PN+c === pState.ko) return false;
+  const g = pState.grid.map(row => row.slice());
+  const col = pState.toPlay, opp = 3 - col;
+  g[r][c] = col;
+  let captured = 0;
+  for (const [nr, nc] of pNeighbors(r, c)) {
+    if (g[nr][nc] === opp) {
+      const { stones, libs } = pGroupLibs(g, nr, nc);
+      if (libs.size === 0) { captured += stones.length; stones.forEach(([sr, sc]) => { g[sr][sc] = 0; }); }
+    }
+  }
+  if (captured > 0) return true;
+  return pGroupLibs(g, r, c).libs.size > 0;
+}
+function pPlay(r, c) {
+  if (!pIsLegal(r, c)) {
+    document.getElementById("pl-msg").textContent = r*PN+c === pState.ko ? "Illegal: Simple Ko forbidden!" : "Illegal: occupied or suicide!";
+    return;
+  }
+  const col = pState.toPlay, opp = 3 - col;
+  pState.grid[r][c] = col;
+  let capCount = 0, singleCap = -1;
+  for (const [nr, nc] of pNeighbors(r, c)) {
+    if (pState.grid[nr][nc] === opp) {
+      const { stones, libs } = pGroupLibs(pState.grid, nr, nc);
+      if (libs.size === 0) {
+        capCount += stones.length;
+        if (stones.length === 1) singleCap = stones[0][0]*PN + stones[0][1];
+        stones.forEach(([sr, sc]) => { pState.grid[sr][sc] = 0; });
+      }
+    }
+  }
+  const own = pGroupLibs(pState.grid, r, c);
+  pState.ko = (capCount === 1 && own.stones.length === 1 && own.libs.size === 1) ? singleCap : -1;
+  pState.lastMoves = [r*PN+c, pState.lastMoves[0], pState.lastMoves[1], pState.lastMoves[2]];
+  pState.prevPass = false;
+  pState.toPlay = opp;
+  document.getElementById("pl-msg").textContent = capCount > 0 ? `Captured ${capCount} stone${capCount>1?"s":""}!` : "";
+  renderPlanesTab();
+}
+function computePlanes() {
+  const planes = Array.from({length: 17}, () => Array(PN*PN).fill(0));
+  const selfC = pState.toPlay, oppC = 3 - selfC;
+  for (let r = 0; r < PN; r++) for (let c = 0; c < PN; c++) {
+    const i = r*PN+c, s = pState.grid[r][c];
+    if (s === selfC) planes[0][i] = 1;
+    else if (s === oppC) planes[1][i] = 1;
+    else planes[2][i] = 1;
+    if (pIsLegal(r, c)) planes[16][i] = 1;
+  }
+  const seen = new Set();
+  for (let r = 0; r < PN; r++) for (let c = 0; c < PN; c++) {
+    const s = pState.grid[r][c];
+    if (!s || seen.has(r*PN+c)) continue;
+    const { stones, libs } = pGroupLibs(pState.grid, r, c);
+    stones.forEach(([sr, sc]) => seen.add(sr*PN+sc));
+    const off = libs.size === 1 ? 0 : (libs.size === 2 ? 1 : 2);
+    const base = s === selfC ? 3 : 6;
+    stones.forEach(([sr, sc]) => { planes[base + off][sr*PN+sc] = 1; });
+  }
+  if (pState.ko >= 0) planes[9][pState.ko] = 1;
+  for (let k = 0; k < 4; k++) if (pState.lastMoves[k] >= 0) planes[10+k][pState.lastMoves[k]] = 1;
+  if (pState.prevPass) planes[14].fill(1);
+  if (selfC === 1) planes[15].fill(1);
+  return planes;
+}
+function renderPlanesTab() {
+  const planes = computePlanes();
+  const actP = planes[pState.activePlane];
+  const svg = document.getElementById("plane-board");
+  const W = 360, pad = 34, step = (W - 2*pad) / (PN - 1);
+  const cx = c => pad + c*step, cy = r => W - pad - r*step;
+  let out = "";
+  for (let i = 0; i < PN; i++) {
+    out += `<line x1="${cx(0)}" y1="${cy(i)}" x2="${cx(PN-1)}" y2="${cy(i)}" stroke="#5c4220" stroke-width="1.3"/>`;
+    out += `<line x1="${cx(i)}" y1="${cy(0)}" x2="${cx(i)}" y2="${cy(PN-1)}" stroke="#5c4220" stroke-width="1.3"/>`;
+    out += `<text x="${cx(i)}" y="${W-10}" font-size="12" fill="#463116" text-anchor="middle" font-weight="600">${COLS[i]}</text>`;
+    out += `<text x="14" y="${cy(i)+4}" font-size="12" fill="#463116" text-anchor="middle" font-weight="600">${i+1}</text>`;
+  }
+  out += `<circle cx="${cx(2)}" cy="${cy(2)}" r="3.5" fill="#4a3519"/>`;
+  // Highlight active plane overlay on board
+  for (let r = 0; r < PN; r++) for (let c = 0; c < PN; c++) {
+    if (actP[r*PN+c] > 0) {
+      out += `<rect x="${cx(c)-step*0.42}" y="${cy(r)-step*0.42}" width="${step*0.84}" height="${step*0.84}" rx="8" fill="rgba(59,130,246,0.34)" stroke="rgba(29,78,216,0.9)" stroke-width="2"/>`;
+    }
+  }
+  // Stones
+  for (let r = 0; r < PN; r++) for (let c = 0; c < PN; c++) {
+    const s = pState.grid[r][c];
+    if (s === 1) out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${step*0.39}" fill="#111827" stroke="#000"/>`;
+    else if (s === 2) out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${step*0.39}" fill="#f8fafc" stroke="#64748b"/>`;
+    if (pState.ko === r*PN+c) out += `<rect x="${cx(c)-9}" y="${cy(r)-9}" width="18" height="18" fill="none" stroke="#dc2626" stroke-width="2.5"/>`;
+    out += `<rect data-rc="${r},${c}" x="${cx(c)-step/2}" y="${cy(r)-step/2}" width="${step}" height="${step}" fill="transparent"/>`;
+  }
+  svg.innerHTML = out;
+  svg.querySelectorAll("[data-rc]").forEach(el => el.addEventListener("click", () => {
+    const [r, c] = el.dataset.rc.split(",").map(Number);
+    pPlay(r, c);
+  }));
+
+  document.getElementById("pl-turn-info").textContent = pState.toPlay === 1 ? "To play: Black (●)" : "To play: White (○)";
+  document.getElementById("pl-persp-label").textContent = pState.toPlay === 1 ? "Black" : "White";
+  const bCnt = pState.grid.flat().filter(x=>x===1).length, wCnt = pState.grid.flat().filter(x=>x===2).length;
+  document.getElementById("pl-score-info").textContent = `Stones B:${bCnt} W:${wCnt} · Ko:${pState.ko >= 0 ? actToCoord(pState.ko,5) : "none"}`;
+
+  // Buttons
+  const btns = document.getElementById("plane-buttons");
+  btns.innerHTML = PLANE_META.map(([name], i) => {
+    const active = i === pState.activePlane;
+    const sum = planes[i].reduce((a,b)=>a+b,0);
+    return `<button data-pi="${i}" class="px-2 py-1.5 rounded-lg text-xs border text-left flex justify-between items-center cursor-pointer ${active ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold" : "border-[var(--border)] bg-[var(--background)]"}">
+      <span class="truncate">${name}</span><span class="font-mono ml-1 opacity-80">${sum}</span>
+    </button>`;
+  }).join("");
+  btns.querySelectorAll("[data-pi]").forEach(b => b.addEventListener("click", () => {
+    pState.activePlane = Number(b.dataset.pi); renderPlanesTab();
+  }));
+
+  // Heatmap (row 4 top -> row 0 bottom)
+  const hm = document.getElementById("plane-heatmap");
+  let hmHtml = "";
+  for (let r = PN - 1; r >= 0; r--) for (let c = 0; c < PN; c++) {
+    const v = actP[r*PN+c];
+    hmHtml += `<div class="w-9 h-9 rounded-md border flex items-center justify-center font-mono text-xs font-bold ${v ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)]"}">${v}</div>`;
+  }
+  hm.innerHTML = hmHtml;
+  document.getElementById("plane-detail-title").textContent = `Plane ${PLANE_META[pState.activePlane][0]}`;
+  document.getElementById("plane-detail-desc").textContent = PLANE_META[pState.activePlane][1];
+}
+document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".preset-btn").forEach(x => x.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer preset-btn");
+  b.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer preset-btn";
+  loadPlanePreset(b.dataset.preset);
+}));
+document.getElementById("pl-pass").onclick = () => {
+  pState.ko = -1; pState.prevPass = true; pState.toPlay = 3 - pState.toPlay;
+  document.getElementById("pl-msg").textContent = "Passed! Simple ko cleared & Plane 14 lit up.";
+  renderPlanesTab();
+};
+
+// ========= TAB 2: NEURAL NET & GLOBAL POOLING =========
+let nnAnimStep = 0, nnAnimTimer = null, showGPool = true;
+function renderNetworkTab() {
+  const preset = document.getElementById("nn-preset").value;
+  const n = Number(document.getElementById("nn-size").value);
+  const blocks = preset === "tiny" ? 4 : 6;
+  const ch = preset === "tiny" ? 48 : 64;
+  const params = preset === "tiny" ? "187,349" : "483,397";
+  const matchBench = REAL.bench.filter(r => r[0] === n && r[1] === preset);
+  const bestEv = Math.max(...matchBench.map(r => r[5]));
+  const nnPct = matchBench[0][6];
+
+  const nodes = [
+    { x: 66, y: 132, w: 108, h: 76, t: "Input", s: `(B,17,${n},${n})`, c: "var(--chart-2)" },
+    { x: 205, y: 132, w: 108, h: 76, t: "Stem Conv", s: `3×3 → ${ch}ch`, c: "var(--chart-1)" },
+    { x: 375, y: 132, w: 170, h: 92, t: `${blocks}× ResBlock`, s: `gpool on every 2nd`, c: "var(--chart-5)" },
+    { x: 615, y: 50, w: 150, h: 52, t: "Policy + Pass", s: `(B, ${n*n + 1})`, c: "var(--chart-1)" },
+    { x: 615, y: 112, w: 150, h: 48, t: "Value (tanh)", s: `(B,) ∈ [-1,1]`, c: "var(--chart-4)" },
+    { x: 615, y: 170, w: 150, h: 48, t: "Ownership", s: `(B, ${n}, ${n})`, c: "var(--chart-2)" },
+    { x: 615, y: 228, w: 150, h: 44, t: "Score Margin", s: `(B,) / ${n*n}`, c: "var(--chart-3)" }
+  ];
+  const edges = [
+    [120,132,151,132],[259,132,290,132],
+    [460,112,540,50],[460,126,540,112],[460,140,540,170],[460,154,540,228]
+  ];
+  let out = edges.map(([x1,y1,x2,y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted-foreground)" stroke-width="2" class="flow-line"/>`).join("");
+  nodes.forEach((nd, i) => {
+    const hi = i === nnAnimStep || (nnAnimStep === 3 && i >= 3);
+    out += `<rect x="${nd.x-nd.w/2}" y="${nd.y-nd.h/2}" width="${nd.w}" height="${nd.h}" rx="10"
+      fill="var(--background)" stroke="${hi ? nd.c : "var(--border)"}" stroke-width="${hi ? 3 : 1.5}"/>
+      <text x="${nd.x}" y="${nd.y-4}" fill="var(--foreground)" font-size="13" font-weight="700" text-anchor="middle">${nd.t}</text>
+      <text x="${nd.x}" y="${nd.y+15}" fill="var(--muted-foreground)" font-size="12" font-family="monospace" text-anchor="middle">${nd.s}</text>`;
+  });
+  out += `<text x="832" y="54" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ MCTS π</text>
+          <text x="832" y="116" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ Q backup</text>
+          <text x="832" y="174" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ Aux loss</text>
+          <text x="832" y="232" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ Aux loss</text>`;
+  document.getElementById("nn-svg").innerHTML = out;
+
+  document.getElementById("nn-stats").innerHTML = [
+    ["Parameters", params],
+    ["Tower Depth", `${blocks} ResBlocks × ${ch} ch`],
+    ["Measured Peak", `${Math.round(bestEv).toLocaleString()} ev/s`],
+    ["NN Inference Share", `${nnPct}% of wall time`]
+  ].map(([k, v]) => `<div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3"><div class="text-[var(--muted-foreground)]">${k}</div><div class="font-bold font-mono mt-0.5 text-sm">${v}</div></div>`).join("");
+  renderGlobalPool();
+}
+function renderGlobalPool() {
+  const svg = document.getElementById("gp-svg");
+  let cells = "";
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const inLocal = Math.abs(r-2) <= 1 && Math.abs(c-2) <= 1;
+    const fill = inLocal ? "var(--chart-1)" : (showGPool ? "var(--chart-2)" : "var(--background)");
+    const op = inLocal ? 0.8 : (showGPool ? 0.35 : 1);
+    cells += `<rect x="${20+c*26}" y="${22+r*26}" width="22" height="22" rx="4" fill="${fill}" opacity="${op}" stroke="var(--border)"/>`;
+  }
+  const arrow = showGPool ? `
+    <path d="M 155 86 L 205 86" stroke="var(--chart-2)" stroke-width="2.5" class="flow-line"/>
+    <rect x="210" y="54" width="110" height="64" rx="10" fill="var(--background)" stroke="var(--chart-2)" stroke-width="2"/>
+    <text x="265" y="79" fill="var(--foreground)" font-size="12" font-weight="700" text-anchor="middle">Mean + Max</text>
+    <text x="265" y="98" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">Linear → +bias</text>
+    <path d="M 320 86 L 352 86" stroke="var(--chart-2)" stroke-width="2.5" class="flow-line"/>
+    <rect x="355" y="54" width="52" height="64" rx="8" fill="var(--chart-2)" opacity="0.3" stroke="var(--chart-2)"/>
+    <text x="381" y="90" fill="var(--foreground)" font-size="12" font-weight="700" text-anchor="middle">All</text>`
+    : `<text x="285" y="86" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">Blind outside 3×3 window!</text>`;
+  svg.innerHTML = cells + arrow;
+  document.getElementById("gp-desc").textContent = showGPool
+    ? "Global pooling ON (KataGo): every 2nd ResBlock summarizes mean+max across the ENTIRE board and adds it back to every cell — instant awareness of global score, ko threats, and whether PASS is winning."
+    : "Global pooling OFF (Classic AlphaZero): a 3×3 conv only sees a small local patch, requiring deep stacks just to know who is winning across the whole board.";
+}
+document.getElementById("nn-preset").onchange = renderNetworkTab;
+document.getElementById("nn-size").onchange = renderNetworkTab;
+document.getElementById("gp-toggle").onclick = () => { showGPool = !showGPool; renderGlobalPool(); };
+document.getElementById("nn-pulse-btn").onclick = () => {
+  nnAnimStep = 0;
+  if (nnAnimTimer) clearInterval(nnAnimTimer);
+  renderNetworkTab();
+  nnAnimTimer = setInterval(() => {
+    nnAnimStep++;
+    if (nnAnimStep > 3) { clearInterval(nnAnimTimer); nnAnimStep = -1; }
+    renderNetworkTab();
+  }, 450);
+};
+
+// ========= TAB 3: LIVE MCTS PUCT SIMULATOR & PRUNING LAB =========
+let mctsState = null, mctsAutoTimer = null;
+function initMCTS() {
+  mctsState = {
+    sims: 0,
+    parentV: 0.12,
+    phase: "Ready",
+    activeEdge: -1,
+    backupVal: null,
+    children: [
+      { label: "D4", P: 0.34, N: 0, W: 0, trueV: 0.58, sub: "Best" },
+      { label: "C3", P: 0.28, N: 0, W: 0, trueV: 0.22, sub: "Solid" },
+      { label: "E2", P: 0.24, N: 0, W: 0, trueV: -0.35, sub: "Trap" },
+      { label: "PASS", P: 0.14, N: 0, W: 0, trueV: -0.78, sub: "Bad" }
+    ]
+  };
+  renderMCTS();
+}
+function runOneSim() {
+  const cInit = Number(document.getElementById("mcts-c").value);
+  const fpuRed = Number(document.getElementById("mcts-fpu").value);
+  const totalN = mctsState.sims;
+  const sqrtN = Math.sqrt(Math.max(1, totalN));
+  const visitedP = mctsState.children.reduce((s, ch) => s + (ch.N > 0 ? ch.P : 0), 0);
+  const fpuQ = mctsState.parentV - fpuRed * Math.sqrt(visitedP);
+
+  let bestI = 0, bestScore = -1e9, scores = [];
+  mctsState.children.forEach((ch, i) => {
+    const q = ch.N > 0 ? ch.W / ch.N : fpuQ;
+    const u = cInit * ch.P * sqrtN / (1 + ch.N);
+    const sc = q + u;
+    scores.push({ q, u, sc });
+    if (sc > bestScore) { bestScore = sc; bestI = i; }
+  });
+
+  const ch = mctsState.children[bestI];
+  // Leaf NN returns value from CHILD's perspective (= negative of parent's)
+  const noise = (Math.sin(mctsState.sims * 1.7 + bestI * 3.1) * 0.12);
+  const leafChildV = Math.max(-1, Math.min(1, -ch.trueV + noise));
+  // Sign flip during backup!
+  const parentV = -leafChildV;
+  ch.N += 1; ch.W += parentV;
+  mctsState.sims += 1;
+  mctsState.activeEdge = bestI;
+  mctsState.backupVal = { leafChildV, parentV };
+  mctsState.phase = `Backed up ${parentV >= 0 ? "+" : ""}${parentV.toFixed(2)}`;
+  document.getElementById("mcts-log").textContent =
+    `Sim #${mctsState.sims}: Selected ${ch.label} (Q=${scores[bestI].q.toFixed(2)} + U=${scores[bestI].u.toFixed(2)} = ${scores[bestI].sc.toFixed(2)}) → Leaf NN eval (child)=${leafChildV.toFixed(2)} → FLIP sign → parent W += ${parentV >= 0 ? "+" : ""}${parentV.toFixed(2)}`;
+  renderMCTS();
+}
+function renderMCTS() {
+  const cInit = Number(document.getElementById("mcts-c").value);
+  const fpuRed = Number(document.getElementById("mcts-fpu").value);
+  const sqrtN = Math.sqrt(Math.max(1, mctsState.sims));
+  const visitedP = mctsState.children.reduce((s, ch) => s + (ch.N > 0 ? ch.P : 0), 0);
+  const fpuQ = mctsState.parentV - fpuRed * Math.sqrt(visitedP);
+
+  document.getElementById("mcts-sims").textContent = mctsState.sims;
+  document.getElementById("mcts-phase-badge").textContent = mctsState.phase;
+
+  const xs = [130, 330, 530, 730];
+  let out = `
+    <rect x="355" y="18" width="150" height="58" rx="12" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5"/>
+    <text x="430" y="42" fill="var(--foreground)" font-size="13" font-weight="700" text-anchor="middle">Root (Black)</text>
+    <text x="430" y="61" fill="var(--muted-foreground)" font-size="12" font-family="monospace" text-anchor="middle">N=${mctsState.sims} · FPU=${fpuQ.toFixed(2)}</text>
+  `;
+  const maxN = Math.max(1, ...mctsState.children.map(c => c.N));
+  mctsState.children.forEach((ch, i) => {
+    const x = xs[i], active = i === mctsState.activeEdge;
+    const q = ch.N > 0 ? ch.W / ch.N : fpuQ;
+    const u = cInit * ch.P * sqrtN / (1 + ch.N);
+    const barW = Math.round((ch.N / maxN) * 116);
+    out += `<line x1="430" y1="76" x2="${x}" y2="148" stroke="${active ? "var(--chart-2)" : "var(--border)"}" stroke-width="${active ? 3.5 : 1.5}" ${active ? 'class="flow-line"' : ""}/>`;
+    if (active && mctsState.backupVal) {
+      out += `<rect x="${(430+x)/2 - 36}" y="99" width="72" height="22" rx="11" fill="var(--chart-2)"/>
+              <text x="${(430+x)/2}" y="114" fill="#0b1020" font-size="12" font-weight="700" font-family="monospace" text-anchor="middle">-${mctsState.backupVal.leafChildV.toFixed(1)}=${mctsState.backupVal.parentV>=0?"+":""}${mctsState.backupVal.parentV.toFixed(1)}</text>`;
+    }
+    out += `<rect x="${x-74}" y="148" width="148" height="126" rx="12" fill="var(--background)" stroke="${active ? "var(--chart-2)" : "var(--border)"}" stroke-width="${active ? 2.5 : 1.5}"/>
+      <text x="${x}" y="170" fill="var(--foreground)" font-size="13" font-weight="700" text-anchor="middle">${ch.label} (${ch.sub})</text>
+      <text x="${x}" y="190" fill="var(--muted-foreground)" font-size="12" font-family="monospace" text-anchor="middle">P=${ch.P.toFixed(2)} · N=${ch.N}</text>
+      <text x="${x}" y="209" fill="var(--foreground)" font-size="12" font-family="monospace" text-anchor="middle">Q=${q>=0?"+":""}${q.toFixed(2)} U=${u.toFixed(2)}</text>
+      <text x="${x}" y="228" fill="var(--accent)" font-size="12" font-weight="700" font-family="monospace" text-anchor="middle">Q+U = ${(q+u).toFixed(2)}</text>
+      <rect x="${x-58}" y="242" width="116" height="12" rx="6" fill="var(--card)" stroke="var(--border)"/>
+      <rect x="${x-58}" y="242" width="${barW}" height="12" rx="6" fill="${q >= 0 ? "var(--success)" : "var(--error)"}"/>`;
+  });
+  document.getElementById("mcts-svg").innerHTML = out;
+}
+document.getElementById("mcts-step").onclick = runOneSim;
+document.getElementById("mcts-run10").onclick = () => { for (let i = 0; i < 10; i++) runOneSim(); };
+document.getElementById("mcts-reset").onclick = () => { if (mctsAutoTimer) { clearInterval(mctsAutoTimer); mctsAutoTimer = null; document.getElementById("mcts-auto").textContent = "Auto-Play"; } initMCTS(); };
+document.getElementById("mcts-auto").onclick = e => {
+  if (mctsAutoTimer) { clearInterval(mctsAutoTimer); mctsAutoTimer = null; e.target.textContent = "Auto-Play"; return; }
+  e.target.textContent = "Pause";
+  mctsAutoTimer = setInterval(runOneSim, 520);
+};
+document.getElementById("mcts-c").oninput = e => { document.getElementById("mcts-c-val").textContent = Number(e.target.value).toFixed(2); renderMCTS(); };
+document.getElementById("mcts-fpu").oninput = e => { document.getElementById("mcts-fpu-val").textContent = Number(e.target.value).toFixed(2); renderMCTS(); };
+
+function renderPruningLab() {
+  const k = Number(document.getElementById("prune-k").value);
+  document.getElementById("prune-k-val").textContent = k.toFixed(1);
+  // Real-style scenario: 101 total visits, star=D4
+  const items = [
+    { name: "D4 (best, Q=+0.50)", P: 0.50, N: 80, Q: 0.50, star: true },
+    { name: "C3 (2nd, Q=+0.30)", P: 0.25, N: 15, Q: 0.30, star: false },
+    { name: "A1 (noisy spike, Q=-0.80)", P: 0.20, N: 5, Q: -0.80, star: false },
+    { name: "B1 (1-visit outlier)", P: 0.05, N: 1, Q: -0.50, star: false }
+  ];
+  const Ntot = 101, cp = 1.25, sq = Math.sqrt(Ntot);
+  const starPuct = items[0].Q + cp * items[0].P * sq / (1 + items[0].N);
+  const adj = items.map(it => {
+    if (it.star || k === 0) return it.N;
+    const nf = Math.floor(Math.sqrt(k * it.P * Ntot));
+    let na = it.N, sub = 0;
+    while (sub < nf && na > 0) {
+      if (it.Q + cp * it.P * sq / (1 + (na - 1)) <= starPuct) { na--; sub++; } else break;
+    }
+    if (na === 1 && nf >= 1) na = 0;
+    return na;
+  });
+  const sumRaw = items.reduce((a, b) => a + b.N, 0);
+  const sumAdj = Math.max(1, adj.reduce((a, b) => a + b, 0));
+  document.getElementById("prune-bars").innerHTML = items.map((it, i) => {
+    const pRaw = it.N / sumRaw, pAdj = adj[i] / sumAdj;
+    return `<div class="space-y-1">
+      <div class="flex justify-between">
+        <span><b>${it.name}</b></span>
+        <span class="font-mono text-[var(--muted-foreground)]">raw ${(pRaw*100).toFixed(1)}% (${it.N}) → pruned <b class="text-[var(--foreground)]">${(pAdj*100).toFixed(1)}% (${adj[i]})</b></span>
+      </div>
+      <div class="flex gap-1 items-center">
+        <div class="flex-1 h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]">
+          <div class="h-full transition-all duration-200" style="width:${(pRaw*100).toFixed(1)}%;background:var(--muted-foreground);opacity:0.45"></div>
+        </div>
+        <div class="flex-1 h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]">
+          <div class="h-full transition-all duration-200" style="width:${(pAdj*100).toFixed(1)}%;background:${it.star ? "var(--success)" : (adj[i] === 0 ? "var(--error)" : "var(--chart-1)")}"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join("") + `<div class="flex gap-4 text-xs text-[var(--muted-foreground)] pt-1"><span>Left bar: raw noisy visits</span><span>Right bar: KataGo pruned target π</span></div>`;
+}
+document.getElementById("prune-k").oninput = renderPruningLab;
+
+// ========= TAB 4: D4 SYMMETRIES & PLAYOUT CAP =========
+const D4_NAMES = ["Identity", "Rot 90°", "Rot 180°", "Rot 270°", "Flip H", "Flip+90°", "Flip+180°", "Flip+270°"];
+const D4_INV = [0, 3, 2, 1, 4, 5, 6, 7];
+let d4Sym = 0, d4Timer = null;
+const d4BaseStones = [[0,1,1],[1,1,1],[1,2,1],[3,0,2],[3,1,2],[4,1,2]]; // asymmetric!
+const d4BasePol = [0,3]; // target policy move marker
+
+function d4Coord(r, c, sym) {
+  let nr = r, nc = c;
+  if (sym >= 4) nc = 4 - nc; // flip horizontal
+  const k = sym % 4;
+  for (let i = 0; i < k; i++) { const tr = nc, tc = 4 - nr; nr = tr; nc = tc; }
+  return [nr, nc];
+}
+function renderD4() {
+  const btns = document.getElementById("d4-buttons");
+  btns.innerHTML = D4_NAMES.map((name, i) =>
+    `<button data-s="${i}" class="px-1.5 py-1.5 rounded-lg border cursor-pointer ${i===d4Sym ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold" : "border-[var(--border)] bg-[var(--background)]"}">${i}: ${name}</button>`
+  ).join("");
+  btns.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { d4Sym = Number(b.dataset.s); renderD4(); }));
+
+  const W = 220, pad = 24, step = (W - 2*pad) / 4;
+  const cx = c => pad + c*step, cy = r => W - pad - r*step;
+  let out = "";
+  for (let i = 0; i < 5; i++) {
+    out += `<line x1="${cx(0)}" y1="${cy(i)}" x2="${cx(4)}" y2="${cy(i)}" stroke="#5c4220" stroke-width="1"/>`;
+    out += `<line x1="${cx(i)}" y1="${cy(0)}" x2="${cx(i)}" y2="${cy(4)}" stroke="#5c4220" stroke-width="1"/>`;
+  }
+  d4BaseStones.forEach(([r, c, col]) => {
+    const [nr, nc] = d4Coord(r, c, d4Sym);
+    out += `<circle cx="${cx(nc)}" cy="${cy(nr)}" r="15" fill="${col===1?"#111827":"#f8fafc"}" stroke="${col===1?"#000":"#64748b"}"/>`;
+  });
+  const [pr, pc] = d4Coord(d4BasePol[0], d4BasePol[1], d4Sym);
+  out += `<circle cx="${cx(pc)}" cy="${cy(pr)}" r="12" fill="rgba(62,207,142,0.8)" stroke="#064e3b" stroke-width="2"/>`;
+  out += `<text x="${cx(pc)}" y="${cy(pr)+4}" fill="#052e16" font-size="12" font-weight="700" text-anchor="middle">π</text>`;
+  document.getElementById("d4-board").innerHTML = out;
+  document.getElementById("d4-info").textContent = `sym=${d4Sym} (${D4_NAMES[d4Sym]})`;
+  document.getElementById("d4-inv").textContent = `inverse_symmetry(${d4Sym}) = ${D4_INV[d4Sym]}`;
+  document.getElementById("d4-policy-txt").textContent = `π peak moves: ${actToCoord(d4BasePol[0]*5+d4BasePol[1],5)} → ${actToCoord(pr*5+pc,5)}`;
+}
+document.getElementById("d4-cycle").onclick = e => {
+  if (d4Timer) { clearInterval(d4Timer); d4Timer = null; e.target.textContent = "Cycle All 8"; return; }
+  e.target.textContent = "Stop";
+  d4Timer = setInterval(() => { d4Sym = (d4Sym + 1) % 8; renderD4(); }, 750);
+};
+
+let pcrRolls = Array.from({length: 32}, () => Math.random());
+function renderPCR() {
+  const p = Number(document.getElementById("pcr-p").value);
+  document.getElementById("pcr-p-val").textContent = p.toFixed(2);
+  let fullCnt = 0;
+  document.getElementById("pcr-grid").innerHTML = pcrRolls.map((r, i) => {
+    const isFull = r < p; if (isFull) fullCnt++;
+    return `<div class="h-8 rounded-md border flex items-center justify-center font-mono text-xs font-bold ${isFull ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]"}" title="Move ${i+1}: ${isFull ? "FULL 160 sims (kept)" : "FAST 32 sims (skipped)"}">${isFull ? "160" : "32"}</div>`;
+  }).join("");
+  const avgSims = p * 160 + (1 - p) * 32;
+  const speedup = 160 / avgSims;
+  document.getElementById("pcr-stats").innerHTML = [
+    ["Saved to Buffer", `${fullCnt} / 32`],
+    ["Avg Evals / Move", avgSims.toFixed(0)],
+    ["Game Speedup", `${speedup.toFixed(2)}×`]
+  ].map(([k, v]) => `<div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2 text-center"><div class="text-[var(--muted-foreground)]">${k}</div><div class="font-bold font-mono text-sm mt-0.5">${v}</div></div>`).join("");
+}
+document.getElementById("pcr-p").oninput = renderPCR;
+document.getElementById("pcr-reroll").onclick = () => { pcrRolls = Array.from({length: 32}, () => Math.random()); renderPCR(); };
+
+function renderWindowChart() {
+  const W = 400, H = 115, padL = 38, padR = 12, padT = 10, padB = 22;
+  const maxTot = 60000, minW = 4000, maxCap = 50000;
+  const sx = x => padL + (x / maxTot) * (W - padL - padR);
+  const sy = y => padT + (1 - y / maxCap) * (H - padT - padB);
+  const pts = [];
+  for (let t = 0; t <= maxTot; t += 2000) {
+    const w = t <= minW ? t : Math.min(maxCap, minW * Math.pow(t / minW, 0.75));
+    pts.push(`${t===0?"M":"L"}${sx(t).toFixed(1)},${sy(w).toFixed(1)}`);
+  }
+  const flatPts = `M${sx(0)},${sy(0)} L${sx(maxCap)},${sy(maxCap)} L${sx(maxTot)},${sy(maxCap)}`;
+  document.getElementById("win-chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+    <path d="${flatPts}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <path d="${pts.join(" ")}" fill="none" stroke="var(--chart-2)" stroke-width="2.5"/>
+    <text x="${padL}" y="${H-5}" fill="var(--muted-foreground)" font-size="12">0</text>
+    <text x="${W-padR}" y="${H-5}" fill="var(--muted-foreground)" font-size="12" text-anchor="end">60k samples</text>
+    <text x="${padL-4}" y="${padT+8}" fill="var(--muted-foreground)" font-size="12" text-anchor="end">50k</text>
+    <text x="${sx(36000)}" y="${sy(23000)}" fill="var(--chart-2)" font-size="12" font-weight="700">Dynamic window</text>
+    <text x="${sx(20000)}" y="${sy(35000)}" fill="var(--muted-foreground)" font-size="12">Static buffer</text>
+  </svg>`;
+}
+
+// ========= TAB 5: C++ BENCH BARS & REAL GAME REPLAY =========
+function renderSysBench() {
+  const pick = REAL.bench.filter(r =>
+    (r[0]===5 && r[1]==="tiny" && r[3]===64) ||
+    (r[0]===5 && r[1]==="tiny" && r[3]===32 && r[4]===1) ||
+    (r[0]===7 && r[1]==="tiny" && r[3]===32 && r[4]===1) ||
+    (r[0]===7 && r[1]==="small" && r[3]===32) ||
+    (r[0]===9 && r[1]==="tiny" && r[3]===32) ||
+    (r[0]===9 && r[1]==="small" && r[3]===32)
+  );
+  const maxEv = Math.max(...pick.map(r => r[5]));
+  document.getElementById("sys-bench-bars").innerHTML = pick.map(r => {
+    const pct = (r[5] / maxEv) * 100;
+    const lbl = `${r[0]}×${r[0]} ${r[1]} B${r[3]}${r[4] ? " CL" : ""}`;
+    return `<div class="space-y-0.5">
+      <div class="flex justify-between"><span class="font-semibold">${lbl}</span><span class="font-mono">${Math.round(r[5]).toLocaleString()} ev/s · NN ${r[6]}%</span></div>
+      <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)] flex">
+        <div class="h-full" style="width:${(pct * r[6]/100).toFixed(1)}%;background:var(--chart-1)"></div>
+        <div class="h-full" style="width:${(pct * (100-r[6])/100).toFixed(1)}%;background:var(--chart-2)"></div>
+      </div>
+    </div>`;
+  }).join("") + `<div class="flex gap-4 text-xs text-[var(--muted-foreground)] pt-1">
+    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></i>PyTorch NN</span>
+    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></i>C++ Rules + MCTS</span>
+  </div>`;
+}
+
+let rpGame = null, rpIdx = 0, rpStates = [], rpTimer = null;
+function computeStates(g) {
+  const n = g.n;
+  let grid = Array.from({length: n}, () => Array(n).fill(0));
+  const states = [grid.map(r => r.slice())];
+  const nbs = (r, c) => [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([nr,nc])=>nr>=0&&nr<n&&nc>=0&&nc<n);
+  const gl = (gr, r, c) => {
+    const col = gr[r][c], seen = new Set([r*n+c]), st = [[r,c]], grp = [];
+    let lib = false;
+    while (st.length) {
+      const [cr, cc] = st.pop(); grp.push([cr,cc]);
+      for (const [nr,nc] of nbs(cr,cc)) {
+        if (gr[nr][nc] === 0) lib = true;
+        else if (gr[nr][nc] === col && !seen.has(nr*n+nc)) { seen.add(nr*n+nc); st.push([nr,nc]); }
+      }
+    }
+    return { grp, lib };
+  };
+  for (const [color, act] of g.m) {
+    grid = grid.map(r => r.slice());
+    const col = color === "B" ? 1 : 2, opp = 3 - col;
+    if (act >= 0 && act < n*n) {
+      const r = Math.floor(act/n), c = act % n;
+      grid[r][c] = col;
+      for (const [nr,nc] of nbs(r,c)) if (grid[nr][nc] === opp) {
+        const { grp, lib } = gl(grid, nr, nc);
+        if (!lib) grp.forEach(([gr,gc]) => { grid[gr][gc] = 0; });
+      }
+    }
+    states.push(grid.map(r => r.slice()));
+  }
+  return states;
+}
+function drawReplay() {
+  const n = rpGame.n, W = 380, pad = 34, step = (W - 2*pad) / (n - 1);
+  const cx = c => pad + c*step, cy = r => W - pad - r*step;
+  let out = "";
+  for (let i = 0; i < n; i++) {
+    out += `<line x1="${cx(0)}" y1="${cy(i)}" x2="${cx(n-1)}" y2="${cy(i)}" stroke="#5c4220" stroke-width="1.2"/>`;
+    out += `<line x1="${cx(i)}" y1="${cy(0)}" x2="${cx(i)}" y2="${cy(n-1)}" stroke="#5c4220" stroke-width="1.2"/>`;
+    out += `<text x="${cx(i)}" y="${W-10}" font-size="12" fill="#463116" text-anchor="middle" font-weight="600">${COLS[i]}</text>`;
+    out += `<text x="14" y="${cy(i)+4}" font-size="12" fill="#463116" text-anchor="middle" font-weight="600">${i+1}</text>`;
+  }
+  if (document.getElementById("rp-chk-own").checked) {
+    const hs = step * 0.42;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const o = rpGame.o[r][c];
+      if (o === 1) out += `<rect x="${cx(c)-hs}" y="${cy(r)-hs}" width="${hs*2}" height="${hs*2}" rx="3" fill="rgba(15,23,42,0.42)"/>`;
+      else if (o === -1) out += `<rect x="${cx(c)-hs}" y="${cy(r)-hs}" width="${hs*2}" height="${hs*2}" rx="3" fill="rgba(255,255,255,0.6)"/>`;
+    }
+  }
+  const gr = rpStates[rpIdx], sr = step * 0.44;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const s = gr[r][c];
+    if (s === 1) out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${sr}" fill="#111827" stroke="#000"/>`;
+    else if (s === 2) out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${sr}" fill="#f8fafc" stroke="#64748b"/>`;
+  }
+  if (rpIdx > 0) {
+    const [col, act] = rpGame.m[rpIdx - 1];
+    if (act < n*n) out += `<circle cx="${cx(act%n)}" cy="${cy(Math.floor(act/n))}" r="${sr*0.32}" fill="none" stroke="${col==='B'?'#fff':'#111'}" stroke-width="2.2"/>`;
+  }
+  const nxt = rpGame.m[rpIdx];
+  if (document.getElementById("rp-chk-pol").checked && nxt && nxt[3].length) {
+    nxt[3].forEach(([act, visits, prob], idx) => {
+      if (act < n*n) {
+        const r = Math.floor(act/n), c = act % n;
+        out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${sr*0.6}" fill="${idx===0 ? "rgba(62,207,142,0.85)" : "rgba(91,156,245,0.72)"}" stroke="#fff" stroke-width="1.2"/>`;
+        out += `<text x="${cx(c)}" y="${cy(r)+4}" font-size="12" fill="#0b1020" font-weight="700" text-anchor="middle">${Math.round(prob*100)}</text>`;
+      }
+    });
+  }
+  document.getElementById("rp-board").innerHTML = out;
+  document.getElementById("rp-slider").max = rpGame.m.length;
+  document.getElementById("rp-slider").value = rpIdx;
+  document.getElementById("rp-move-lbl").textContent = `Move ${rpIdx} / ${rpGame.m.length}`;
+  const lm = rpIdx > 0 ? rpGame.m[rpIdx-1] : null;
+  document.getElementById("rp-last-lbl").textContent = lm ? `${lm[0]==='B'?'Black':'White'}: ${actToCoord(lm[1], n)}` : "Start";
+
+  let wr = null;
+  for (let i = Math.min(rpIdx, rpGame.m.length-1); i >= 0; i--) { if (rpGame.m[i][2] !== null) { wr = rpGame.m[i][2]; break; } }
+  if (wr !== null) {
+    document.getElementById("rp-wr-bar").style.width = `${(wr*100).toFixed(1)}%`;
+    document.getElementById("rp-wr-b").textContent = `Black ${(wr*100).toFixed(1)}%`;
+    document.getElementById("rp-wr-w").textContent = `White ${((1-wr)*100).toFixed(1)}%`;
+  }
+  const pts = rpGame.m.map((m, i) => m[2] !== null ? [i+1, m[2]] : null).filter(Boolean);
+  const cw = 400, ch = 72;
+  const sx = i => 8 + (i / Math.max(1, rpGame.m.length)) * (cw - 16), sy = w => 6 + (1 - w) * (ch - 12);
+  document.getElementById("rp-wr-chart").innerHTML = `<svg viewBox="0 0 ${cw} ${ch}" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)]">
+    <line x1="8" y1="${ch/2}" x2="${cw-8}" y2="${ch/2}" stroke="var(--border)" stroke-dasharray="3 3"/>
+    <path d="${pts.map(([i,w],idx)=>`${idx===0?"M":"L"}${sx(i).toFixed(1)},${sy(w).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--chart-1)" stroke-width="2"/>
+    <line x1="${sx(rpIdx)}" y1="0" x2="${sx(rpIdx)}" y2="${ch}" stroke="var(--chart-3)" stroke-width="2"/>
+  </svg>`;
+  document.getElementById("rp-top").innerHTML = (nxt && nxt[3].length) ? nxt[3].map(([act, visits, prob]) =>
+    `<div class="flex items-center gap-2"><span class="w-11 font-mono font-bold">${actToCoord(act, n)}</span>
+     <div class="flex-1 h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]"><div class="h-full" style="width:${(prob*100).toFixed(1)}%;background:var(--chart-1)"></div></div>
+     <span class="w-20 text-right font-mono text-[var(--muted-foreground)]">${visits} (${(prob*100).toFixed(0)}%)</span></div>`
+  ).join("") : `<div class="text-[var(--muted-foreground)]">${rpIdx >= rpGame.m.length ? "Game finished." : "Opponent move."}</div>`;
+}
+function loadReplay(idx) {
+  if (rpTimer) { clearInterval(rpTimer); rpTimer = null; document.getElementById("rp-play").textContent = "Play"; }
+  rpGame = REAL.games[idx]; rpStates = computeStates(rpGame); rpIdx = 0;
+  document.getElementById("rp-meta").textContent = `● ${rpGame.pb} vs ○ ${rpGame.pw} · Result: ${rpGame.re} · Komi ${rpGame.k}`;
+  drawReplay();
+}
+function setupReplay() {
+  const sel = document.getElementById("rp-select");
+  sel.innerHTML = REAL.games.map((g, i) => `<option value="${i}">${g.t}</option>`).join("");
+  sel.onchange = () => loadReplay(Number(sel.value));
+  document.getElementById("rp-first").onclick = () => { rpIdx = 0; drawReplay(); };
+  document.getElementById("rp-prev").onclick = () => { rpIdx = Math.max(0, rpIdx - 1); drawReplay(); };
+  document.getElementById("rp-next").onclick = () => { rpIdx = Math.min(rpGame.m.length, rpIdx + 1); drawReplay(); };
+  document.getElementById("rp-last").onclick = () => { rpIdx = rpGame.m.length; drawReplay(); };
+  document.getElementById("rp-slider").oninput = e => { rpIdx = Number(e.target.value); drawReplay(); };
+  document.getElementById("rp-chk-pol").onchange = drawReplay;
+  document.getElementById("rp-chk-own").onchange = drawReplay;
+  document.getElementById("rp-play").onclick = e => {
+    if (rpTimer) { clearInterval(rpTimer); rpTimer = null; e.target.textContent = "Play"; return; }
+    if (rpIdx >= rpGame.m.length) rpIdx = 0;
+    e.target.textContent = "Pause";
+    rpTimer = setInterval(() => { if (rpIdx >= rpGame.m.length) { clearInterval(rpTimer); rpTimer = null; e.target.textContent = "Play"; return; } rpIdx++; drawReplay(); }, 650);
+  };
+  loadReplay(0);
+}
+
+// ========= INIT =========
+renderLoopSVG(); startLoopTimer(); renderOverviewLoss("m7");
+loadPlanePreset("midgame");
+renderNetworkTab();
+initMCTS(); renderPruningLab();
+renderD4(); renderPCR(); renderWindowChart();
+renderSysBench(); setupReplay();
+
+// ========= THEME TOGGLE =========
+function syncThemeBtn() {
+  const b = document.getElementById("theme-toggle");
+  if (!b) return;
+  b.textContent = document.documentElement.classList.contains("light") ? "☾ Dark" : "☀ Light";
+}
+document.getElementById("theme-toggle").onclick = () => {
+  const isLight = document.documentElement.classList.toggle("light");
+  try { localStorage.setItem("azgo-theme", isLight ? "light" : "dark"); } catch (e) {}
+  syncThemeBtn();
+};
+syncThemeBtn();
+</script>
+</body>
+</html>
