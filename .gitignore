@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+azgo/libgo_engine.so
+*.so
+*.o
+
+# Ignore intermediate training checkpoints; keep the two final trained models
+runs/*/checkpoints/*.pt
+!runs/exp_5x5_katago/checkpoints/final.pt
+!runs/exp_7x7_katago/checkpoints/final.pt

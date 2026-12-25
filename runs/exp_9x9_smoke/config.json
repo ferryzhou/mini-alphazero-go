@@ -1,0 +1,18 @@
+{
+  "board_size": 9,
+  "preset": "tiny",
+  "params": 187349,
+  "komi": 7.5,
+  "vanilla": false,
+  "full_sims": 64,
+  "fast_sims": 16,
+  "p_full": 0.25,
+  "batch_games": 32,
+  "channels_last": true,
+  "train_batch_size": 32,
+  "lr": 0.002,
+  "lr_min": 0.0002,
+  "time_budget_min": 0.6,
+  "num_games": null,
+  "threads": 4
+}

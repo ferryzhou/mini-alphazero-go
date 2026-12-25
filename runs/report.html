@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>mini-alphazero-go — CPU Self-Play Report</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #171a23;
+    --card-2: #1f2430;
+    --border: #2a3140;
+    --text: #e6e9f0;
+    --muted: #93a0b8;
+    --accent: #5b9cf5;
+    --green: #3ecf8e;
+    --amber: #f5b942;
+    --red: #ef6b73;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; gap: 12px;
+  }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(91,156,245,0.14); color: var(--accent); border: 1px solid rgba(91,156,245,0.3);
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 20px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .tab.active { background: rgba(91,156,245,0.18); color: #fff; border-color: var(--accent); }
+  svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  .win-good { color: var(--green); font-weight: 700; }
+  .win-mid { color: var(--amber); font-weight: 700; }
+  .win-low { color: var(--red); font-weight: 700; }
+
+  /* Replay Viewer */
+  .replay-layout { display: grid; grid-template-columns: minmax(320px, 470px) 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .replay-layout { grid-template-columns: 1fr; } .grid-2 { grid-template-columns: 1fr; } }
+  .board-wrap { background: #1e160d; padding: 12px; border-radius: 12px; border: 1px solid #3c2f1d; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  button, select {
+    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0b1020; border-color: var(--accent); font-weight: 700; }
+  select { max-width: 100%; }
+  input[type=range] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  .wr-bar { height: 14px; background: #e8ecf4; border-radius: 999px; overflow: hidden; display: flex; margin: 8px 0 6px; border: 1px solid var(--border); }
+  .wr-black { background: #1b2230; height: 100%; transition: width 0.2s; }
+  .toggles { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; margin: 10px 0 14px; }
+  .toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+  .sgf-box {
+    background: #0b0d12; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: var(--muted); word-break: break-all; max-height: 92px; overflow-y: auto;
+  }
+  .top-moves-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .tm-row { display: grid; grid-template-columns: 44px 1fr 68px; gap: 8px; align-items: center; font-size: 12px; }
+  .tm-bar-bg { background: var(--card-2); height: 10px; border-radius: 999px; overflow: hidden; }
+  .tm-bar-fill { background: var(--accent); height: 100%; }
+  .muted { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>mini-alphazero-go</h1>
+      <div class="subtitle">C++17 Batched MCTS + PyTorch ResNet · KataGo Sample-Efficiency Tricks · 4 Intel Xeon vCPUs (CPU-only)</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="badge">Pure Self-Play</span>
+      <span class="badge">Tromp-Taylor Rules</span>
+      <span class="badge">D4 Symmetries</span>
+    </div>
+  </header>
+
+  <div id="kpis" class="kpi-grid"></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">Training Loss Curves</h2>
+        <div class="tabs" id="loss-tabs" style="margin:0"></div>
+      </div>
+      <div id="loss-chart" style="margin-top:12px"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#5b9cf5"></i>Policy CE</span>
+        <span><i class="dot" style="background:#ef6b73"></i>Value MSE</span>
+        <span><i class="dot" style="background:#3ecf8e"></i>Ownership MSE</span>
+        <span><i class="dot" style="background:#f5b942"></i>Score SmoothL1</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>CPU Self-Play Throughput (4 vCPUs)</h2>
+      <div id="throughput-chart"></div>
+      <div class="muted" style="margin-top:8px">C++ rules + batched MCTS uses only 3–6% of wall time; 94–97% is PyTorch ResNet inference.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Benchmark Results vs Opponents</h2>
+      <div id="bench-table"></div>
+    </div>
+    <div class="card">
+      <h2>Checkpoint Progression Ladder (Elo)</h2>
+      <div id="ladder-table"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <h2 style="margin:0">Interactive Game Replay Viewer</h2>
+      <select id="game-select"></select>
+    </div>
+
+    <div class="replay-layout">
+      <div>
+        <div class="board-wrap">
+          <svg id="go-board" viewBox="0 0 420 420"></svg>
+        </div>
+        <div class="controls">
+          <button id="btn-first" title="Start">|&lt;</button>
+          <button id="btn-prev" title="Previous">&lt;</button>
+          <button id="btn-play" class="primary">Play</button>
+          <button id="btn-next" title="Next">&gt;</button>
+          <button id="btn-last" title="End">&gt;|</button>
+          <input id="move-slider" type="range" min="0" max="0" value="0" />
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px">
+          <span id="move-label">Move 0 / 0</span>
+          <span id="last-move-label">—</span>
+        </div>
+      </div>
+
+      <div>
+        <div id="game-meta" style="font-size:14px;margin-bottom:10px"></div>
+        <div class="muted">Estimated Black Winrate (AlphaZero search)</div>
+        <div class="wr-bar"><div id="wr-black" class="wr-black" style="width:50%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px">
+          <span id="wr-b-txt">Black —</span>
+          <span id="wr-w-txt">White —</span>
+        </div>
+
+        <div id="wr-chart" style="margin-bottom:10px"></div>
+
+        <div class="toggles">
+          <label><input type="checkbox" id="chk-policy" checked /> Top-5 MCTS visit heatmap</label>
+          <label><input type="checkbox" id="chk-own" /> Final Tromp-Taylor ownership</label>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div class="muted">Top-5 candidate moves (current AlphaZero turn)</div>
+          <div id="top-moves" class="top-moves-list"></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span class="muted">SGF Record</span>
+            <button id="btn-copy-sgf" style="padding:3px 9px;font-size:11px">Copy SGF</button>
+          </div>
+          <div id="sgf-box" class="sgf-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"benchmark":[{"board_size":5,"preset":"tiny","params":187349,"batch_games":16,"channels_last":false,"evals_per_sec":2767.8,"moves_per_sec":73.09,"games_finished":9,"est_games_per_min":182.7,"nn_pct":96.4},{"board_size":5,"preset":"tiny","params":187349,"batch_games":32,"channels_last":false,"evals_per_sec":4402.8,"moves_per_sec":95.92,"games_finished":15,"est_games_per_min":239.8,"nn_pct":95.7},{"board_size":5,"preset":"tiny","params":187349,"batch_games":32,"channels_last":true,"evals_per_sec":5136.2,"moves_per_sec":114.25,"games_finished":19,"est_games_per_min":285.6,"nn_pct":95.0},{"board_size":5,"preset":"tiny","params":187349,"batch_games":64,"channels_last":false,"evals_per_sec":6304.8,"moves_per_sec":141.63,"games_finished":21,"est_games_per_min":354.1,"nn_pct":94.4},{"board_size":5,"preset":"small","params":483397,"batch_games":32,"channels_last":false,"evals_per_sec":2779.7,"moves_per_sec":60.1,"games_finished":17,"est_games_per_min":150.2,"nn_pct":97.3},{"board_size":7,"preset":"tiny","params":187349,"batch_games":16,"channels_last":false,"evals_per_sec":2345.5,"moves_per_sec":51.34,"games_finished":0,"est_games_per_min":70.0,"nn_pct":96.4},{"board_size":7,"preset":"tiny","params":187349,"batch_games":32,"channels_last":false,"evals_per_sec":3531.6,"moves_per_sec":78.99,"games_finished":8,"est_games_per_min":107.7,"nn_pct":95.4},{"board_size":7,"preset":"tiny","params":187349,"batch_games":32,"channels_last":true,"evals_per_sec":4443.4,"moves_per_sec":132.91,"games_finished":16,"est_games_per_min":181.2,"nn_pct":93.9},{"board_size":7,"preset":"tiny","params":187349,"batch_games":64,"channels_last":false,"evals_per_sec":3819.4,"moves_per_sec":77.95,"games_finished":0,"est_games_per_min":106.3,"nn_pct":94.6},{"board_size":7,"preset":"small","params":483397,"batch_games":32,"channels_last":false,"evals_per_sec":2035.6,"moves_per_sec":66.21,"games_finished":12,"est_games_per_min":90.3,"nn_pct":97.1},{"board_size":7,"preset":"small","params":483397,"batch_games":64,"channels_last":false,"evals_per_sec":2274.8,"moves_per_sec":46.35,"games_finished":6,"est_games_per_min":63.2,"nn_pct":97.3},{"board_size":9,"preset":"tiny","params":187349,"batch_games":32,"channels_last":false,"evals_per_sec":2740.8,"moves_per_sec":55.67,"games_finished":0,"est_games_per_min":47.7,"nn_pct":95.3},{"board_size":9,"preset":"small","params":483397,"batch_games":32,"channels_last":false,"evals_per_sec":1521.9,"moves_per_sec":32.75,"games_finished":4,"est_games_per_min":28.1,"nn_pct":97.4}],"runs":{"5x5":{"config":{"board_size":5,"preset":"tiny","params":187349,"komi":2.5,"vanilla":false,"full_sims":128,"fast_sims":24,"p_full":0.25,"batch_games":64,"channels_last":true,"train_batch_size":64,"lr":0.002,"lr_min":0.0002,"time_budget_min":3.5,"num_games":null,"threads":4},"metrics":[{"iter":1,"elapsed_sec":11.77,"evals_per_sec":7976.5,"games_total":89,"loss_policy":2.8733,"loss_value":0.8191,"loss_ownership":0.5355,"loss_score":0.013},{"iter":2,"elapsed_sec":20.18,"evals_per_sec":7770.4,"games_total":129,"loss_policy":2.5421,"loss_value":0.7162,"loss_ownership":0.5467,"loss_score":0.0169},{"iter":3,"elapsed_sec":25.23,"evals_per_sec":7321.0,"games_total":170,"loss_policy":2.4586,"loss_value":0.6155,"loss_ownership":0.5651,"loss_score":0.0342},{"iter":4,"elapsed_sec":33.81,"evals_per_sec":7821.8,"games_total":227,"loss_policy":2.3968,"loss_value":0.5826,"loss_ownership":0.5667,"loss_score":0.0383,"eval_vs_pure_wr":1.0},{"iter":5,"elapsed_sec":48.43,"evals_per_sec":7747.9,"games_total":268,"loss_policy":2.3933,"loss_value":0.5286,"loss_ownership":0.5542,"loss_score":0.0295},{"iter":6,"elapsed_sec":56.11,"evals_per_sec":7622.0,"games_total":303,"loss_policy":2.3427,"loss_value":0.5791,"loss_ownership":0.547,"loss_score":0.0305},{"iter":7,"elapsed_sec":63.23,"evals_per_sec":7907.8,"games_total":339,"loss_policy":2.3261,"loss_value":0.581,"loss_ownership":0.5482,"loss_score":0.0283},{"iter":8,"elapsed_sec":69.91,"evals_per_sec":7752.7,"games_total":374,"loss_policy":2.2759,"loss_value":0.5904,"loss_ownership":0.5425,"loss_score":0.036,"eval_vs_pure_wr":1.0},{"iter":9,"elapsed_sec":81.68,"evals_per_sec":8055.8,"games_total":412,"loss_policy":2.24,"loss_value":0.5341,"loss_ownership":0.5274,"loss_score":0.036},{"iter":10,"elapsed_sec":88.93,"evals_per_sec":7859.5,"games_total":455,"loss_policy":2.2501,"loss_value":0.5196,"loss_ownership":0.5427,"loss_score":0.0326},{"iter":11,"elapsed_sec":98.77,"evals_per_sec":7764.5,"games_total":493,"loss_policy":2.2199,"loss_value":0.483,"loss_ownership":0.5318,"loss_score":0.0292},{"iter":12,"elapsed_sec":105.73,"evals_per_sec":7985.9,"games_total":531,"loss_policy":2.2273,"loss_value":0.4953,"loss_ownership":0.5433,"loss_score":0.0319,"eval_vs_pure_wr":1.0},{"iter":13,"elapsed_sec":118.8,"evals_per_sec":7705.9,"games_total":566,"loss_policy":2.1558,"loss_value":0.4321,"loss_ownership":0.5198,"loss_score":0.0323},{"iter":14,"elapsed_sec":127.43,"evals_per_sec":7773.9,"games_total":600,"loss_policy":2.1375,"loss_value":0.497,"loss_ownership":0.5319,"loss_score":0.0331},{"iter":15,"elapsed_sec":134.66,"evals_per_sec":7535.7,"games_total":633,"loss_policy":2.1192,"loss_value":0.4352,"loss_ownership":0.5189,"loss_score":0.0294},{"iter":16,"elapsed_sec":141.38,"evals_per_sec":7356.8,"games_total":664,"loss_policy":2.0813,"loss_value":0.4177,"loss_ownership":0.5049,"loss_score":0.0291,"eval_vs_pure_wr":1.0},{"iter":17,"elapsed_sec":153.69,"evals_per_sec":8106.7,"games_total":698,"loss_policy":2.0819,"loss_value":0.459,"loss_ownership":0.5108,"loss_score":0.0314},{"iter":18,"elapsed_sec":162.99,"evals_per_sec":7961.3,"games_total":734,"loss_policy":2.0273,"loss_value":0.4419,"loss_ownership":0.5082,"loss_score":0.0313},{"iter":19,"elapsed_sec":169.34,"evals_per_sec":8313.1,"games_total":769,"loss_policy":2.0337,"loss_value":0.4542,"loss_ownership":0.5166,"loss_score":0.0288},{"iter":20,"elapsed_sec":177.84,"evals_per_sec":7547.8,"games_total":800,"loss_policy":1.9903,"loss_value":0.3872,"loss_ownership":0.4812,"loss_score":0.0273,"eval_vs_pure_wr":1.0},{"iter":21,"elapsed_sec":191.25,"evals_per_sec":6878.8,"games_total":834,"loss_policy":1.9723,"loss_value":0.4276,"loss_ownership":0.4898,"loss_score":0.028},{"iter":22,"elapsed_sec":200.08,"evals_per_sec":7512.7,"games_total":868,"loss_policy":1.9645,"loss_value":0.4253,"loss_ownership":0.5003,"loss_score":0.0294},{"iter":23,"elapsed_sec":207.11,"evals_per_sec":7748.2,"games_total":903,"loss_policy":1.9688,"loss_value":0.4196,"loss_ownership":0.4889,"loss_score":0.0271},{"iter":24,"elapsed_sec":210.52,"evals_per_sec":8145.7,"games_total":909,"loss_policy":1.9584,"loss_value":0.4324,"loss_ownership":0.4908,"loss_score":0.0282,"eval_vs_pure_wr":1.0}],"eval":{"run_dir":"runs/exp_5x5_katago","checkpoint":"runs/exp_5x5_katago/checkpoints/final.pt","board_size":5,"komi":2.5,"eval_sims":128,"meta":{"iter":24,"elapsed_sec":215.28,"komi":2.5,"games_finished":909,"total_samples":7091,"total_evals":1314630,"grad_steps":464},"benchmarks":{"random":{"wins":20,"losses":0,"draws":0,"games":20,"winrate":1.0},"pure_mcts_100":{"wins":20,"losses":0,"draws":0,"games":20,"pure_sims":100,"winrate":1.0},"gnugo_l1":{"wins":6,"losses":6,"draws":0,"b_wins":6,"w_wins":0,"games":12,"level":1,"winrate":0.5},"gnugo_l5":{"wins":6,"losses":6,"draws":0,"b_wins":6,"w_wins":0,"games":12,"level":5,"winrate":0.5},"gnugo_l10":{"wins":6,"losses":6,"draws":0,"b_wins":6,"w_wins":0,"games":12,"level":10,"winrate":0.5}},"ladder":[{"opponent":"iter_000.pt","opp_iter":0,"wins_a":20,"losses_a":0,"draws":0,"a_black_wins":10,"a_white_wins":10,"finished":20,"winrate_a":1.0,"elo_diff":1199.8261952903777},{"opponent":"iter_008.pt","opp_iter":8,"wins_a":20,"losses_a":0,"draws":0,"a_black_wins":10,"a_white_wins":10,"finished":20,"winrate_a":1.0,"elo_diff":1199.8261952903777},{"opponent":"iter_016.pt","opp_iter":16,"wins_a":10,"losses_a":10,"draws":0,"a_black_wins":10,"a_white_wins":0,"finished":20,"winrate_a":0.5,"elo_diff":-0.0},{"opponent":"iter_024.pt","opp_iter":24,"wins_a":10,"losses_a":10,"draws":0,"a_black_wins":10,"a_white_wins":0,"finished":20,"winrate_a":0.5,"elo_diff":-0.0}]}},"7x7":{"config":{"board_size":7,"preset":"tiny","params":187349,"komi":7.5,"vanilla":false,"full_sims":160,"fast_sims":32,"p_full":0.25,"batch_games":64,"channels_last":true,"train_batch_size":64,"lr":0.002,"lr_min":0.0002,"time_budget_min":12.0,"num_games":null,"threads":4},"metrics":[{"iter":1,"elapsed_sec":46.08,"evals_per_sec":4939.8,"games_total":82,"loss_policy":3.4051,"loss_value":0.684,"loss_ownership":0.4177,"loss_score":0.0089},{"iter":2,"elapsed_sec":64.18,"evals_per_sec":5120.6,"games_total":110,"loss_policy":3.112,"loss_value":0.7709,"loss_ownership":0.5,"loss_score":0.016},{"iter":3,"elapsed_sec":89.8,"evals_per_sec":4981.6,"games_total":152,"loss_policy":3.0584,"loss_value":0.728,"loss_ownership":0.532,"loss_score":0.0159},{"iter":4,"elapsed_sec":118.75,"evals_per_sec":4834.1,"games_total":179,"loss_policy":2.9724,"loss_value":0.6691,"loss_ownership":0.5314,"loss_score":0.0241},{"iter":5,"elapsed_sec":131.88,"evals_per_sec":4971.2,"games_total":208,"loss_policy":2.9377,"loss_value":0.624,"loss_ownership":0.5172,"loss_score":0.0288,"eval_vs_pure_wr":0.9},{"iter":6,"elapsed_sec":175.47,"evals_per_sec":5271.3,"games_total":249,"loss_policy":2.9487,"loss_value":0.6444,"loss_ownership":0.5241,"loss_score":0.0246},{"iter":7,"elapsed_sec":201.13,"evals_per_sec":5459.9,"games_total":280,"loss_policy":2.8935,"loss_value":0.6557,"loss_ownership":0.5242,"loss_score":0.0242},{"iter":8,"elapsed_sec":221.98,"evals_per_sec":5537.9,"games_total":309,"loss_policy":2.9213,"loss_value":0.6398,"loss_ownership":0.5364,"loss_score":0.027},{"iter":9,"elapsed_sec":246.13,"evals_per_sec":5422.4,"games_total":338,"loss_policy":2.8888,"loss_value":0.5854,"loss_ownership":0.5238,"loss_score":0.0249},{"iter":10,"elapsed_sec":260.36,"evals_per_sec":5411.6,"games_total":366,"loss_policy":2.8305,"loss_value":0.5535,"loss_ownership":0.535,"loss_score":0.0266,"eval_vs_pure_wr":1.0},{"iter":11,"elapsed_sec":301.31,"evals_per_sec":5605.1,"games_total":398,"loss_policy":2.7884,"loss_value":0.5564,"loss_ownership":0.5292,"loss_score":0.0296},{"iter":12,"elapsed_sec":318.58,"evals_per_sec":5458.5,"games_total":434,"loss_policy":2.7732,"loss_value":0.546,"loss_ownership":0.514,"loss_score":0.0285},{"iter":13,"elapsed_sec":344.86,"evals_per_sec":5589.3,"games_total":467,"loss_policy":2.7687,"loss_value":0.5463,"loss_ownership":0.5128,"loss_score":0.0297},{"iter":14,"elapsed_sec":365.33,"evals_per_sec":5430.0,"games_total":495,"loss_policy":2.7567,"loss_value":0.5408,"loss_ownership":0.5177,"loss_score":0.0301},{"iter":15,"elapsed_sec":382.63,"evals_per_sec":5109.9,"games_total":524,"loss_policy":2.7581,"loss_value":0.5009,"loss_ownership":0.4981,"loss_score":0.0273,"eval_vs_pure_wr":1.0},{"iter":16,"elapsed_sec":424.66,"evals_per_sec":5560.6,"games_total":559,"loss_policy":2.693,"loss_value":0.5147,"loss_ownership":0.4862,"loss_score":0.0276},{"iter":17,"elapsed_sec":445.19,"evals_per_sec":5290.5,"games_total":591,"loss_policy":2.6743,"loss_value":0.5229,"loss_ownership":0.468,"loss_score":0.0246},{"iter":18,"elapsed_sec":466.11,"evals_per_sec":5492.7,"games_total":618,"loss_policy":2.612,"loss_value":0.5223,"loss_ownership":0.4598,"loss_score":0.0233},{"iter":19,"elapsed_sec":488.65,"evals_per_sec":5362.0,"games_total":646,"loss_policy":2.6219,"loss_value":0.4938,"loss_ownership":0.4544,"loss_score":0.0224},{"iter":20,"elapsed_sec":510.23,"evals_per_sec":5390.5,"games_total":677,"loss_policy":2.6085,"loss_value":0.5022,"loss_ownership":0.4594,"loss_score":0.0216,"eval_vs_pure_wr":1.0},{"iter":21,"elapsed_sec":541.9,"evals_per_sec":5685.0,"games_total":705,"loss_policy":2.6239,"loss_value":0.5013,"loss_ownership":0.4485,"loss_score":0.0221},{"iter":22,"elapsed_sec":567.35,"evals_per_sec":5450.7,"games_total":736,"loss_policy":2.5844,"loss_value":0.529,"loss_ownership":0.4435,"loss_score":0.0214}],"eval":{"run_dir":"runs/exp_7x7_katago","checkpoint":"runs/exp_7x7_katago/checkpoints/final.pt","board_size":7,"komi":7.5,"eval_sims":128,"meta":{"iter":22,"elapsed_sec":567.35,"komi":7.5,"games_finished":736,"total_samples":10114,"total_evals":2570634,"grad_steps":644},"benchmarks":{"random":{"wins":20,"losses":0,"draws":0,"games":20,"winrate":1.0},"pure_mcts_100":{"wins":20,"losses":0,"draws":0,"games":20,"pure_sims":100,"winrate":1.0},"gnugo_l1":{"wins":7,"losses":5,"draws":0,"b_wins":1,"w_wins":6,"games":12,"level":1,"winrate":0.5833333333333334},"gnugo_l5":{"wins":7,"losses":5,"draws":0,"b_wins":1,"w_wins":6,"games":12,"level":5,"winrate":0.5833333333333334},"gnugo_l10":{"wins":3,"losses":3,"draws":0,"b_wins":0,"w_wins":3,"games":6,"level":10,"winrate":0.5}},"ladder":[{"opponent":"iter_000.pt","opp_iter":0,"wins_a":20,"losses_a":0,"draws":0,"a_black_wins":10,"a_white_wins":10,"finished":20,"winrate_a":1.0,"elo_diff":1199.8261952903777},{"opponent":"iter_005.pt","opp_iter":5,"wins_a":20,"losses_a":0,"draws":0,"a_black_wins":10,"a_white_wins":10,"finished":20,"winrate_a":1.0,"elo_diff":1199.8261952903777},{"opponent":"iter_015.pt","opp_iter":15,"wins_a":20,"losses_a":0,"draws":0,"a_black_wins":10,"a_white_wins":10,"finished":20,"winrate_a":1.0,"elo_diff":1199.8261952903777},{"opponent":"iter_020.pt","opp_iter":20,"wins_a":10,"losses_a":10,"draws":0,"a_black_wins":10,"a_white_wins":0,"finished":20,"winrate_a":0.5,"elo_diff":-0.0}]}},"9x9":{"config":{"board_size":9,"preset":"tiny","params":187349,"komi":7.5,"vanilla":false,"full_sims":64,"fast_sims":16,"p_full":0.25,"batch_games":32,"channels_last":true,"train_batch_size":32,"lr":0.002,"lr_min":0.0002,"time_budget_min":0.6,"num_games":null,"threads":4},"metrics":[{"iter":1,"elapsed_sec":20.74,"evals_per_sec":2956.6,"games_total":23,"loss_policy":4.1987,"loss_value":0.3145,"loss_ownership":0.4744,"loss_score":0.0086},{"iter":2,"elapsed_sec":25.64,"evals_per_sec":2929.9,"games_total":36,"loss_policy":3.986,"loss_value":0.6689,"loss_ownership":0.4501,"loss_score":0.0127},{"iter":3,"elapsed_sec":29.34,"evals_per_sec":2928.6,"games_total":42,"loss_policy":3.9467,"loss_value":0.5723,"loss_ownership":0.4741,"loss_score":0.0111},{"iter":4,"elapsed_sec":35.64,"evals_per_sec":3014.1,"games_total":50,"loss_policy":3.8518,"loss_value":0.5423,"loss_ownership":0.4979,"loss_score":0.007},{"iter":5,"elapsed_sec":37.39,"evals_per_sec":3084.3,"games_total":53,"loss_policy":3.816,"loss_value":0.5355,"loss_ownership":0.5056,"loss_score":0.0068}],"eval":{}}},"games":[{"label":"7\u00d77: GNU Go L10 vs AlphaZero (W+12.5)","board_size":7,"komi":7.5,"black_name":"GNU Go L10","white_name":"AlphaZero","winner":"W","result":"W+12.5","num_moves":38,"final_ownership":[[-1,-1,-1,1,1,1,0],[-1,-1,1,1,1,-1,0],[-1,-1,-1,1,-1,-1,0],[-1,-1,-1,1,-1,1,-1],[-1,-1,-1,1,-1,1,0],[-1,-1,-1,1,0,0,1],[-1,1,1,1,1,1,1]],"sgf":"(;GM[1]FF[4]SZ[7]KM[7.5]RU[Chinese]PB[GNU Go L10]PW[AlphaZero]RE[W+12.5];B[dd];W[cb];B[db];W[cc];B[dc];W[cd];B[de];W[ce];B[cf];W[bf];B[df];W[be];B[ca];W[bb];B[ba];W[da];B[ea];W[cg];B[dg];W[bg];B[ab];W[ac];B[da];W[fe];B[fc];W[ee];B[ef];W[ff];B[fg];W[ed];B[fd];W[ec];B[fa];W[gd];B[gb];W[aa];B[];W[])","moves":[{"color":"B","action":24,"coord":"D4","winrate_black":null,"top_moves":[]},{"color":"W","action":37,"coord":"C6","winrate_black":0.5875,"top_moves":[[37,16,0.124],[33,13,0.101],[29,10,0.077],[38,10,0.077],[19,9,0.07]]},{"color":"B","action":38,"coord":"D6","winrate_black":null,"top_moves":[]},{"color":"W","action":30,"coord":"C5","winrate_black":0.5897,"top_moves":[[30,16,0.126],[29,16,0.126],[45,11,0.087],[39,11,0.087],[23,10,0.079]]},{"color":"B","action":31,"coord":"D5","winrate_black":null,"top_moves":[]},{"color":"W","action":23,"coord":"C4","winrate_black":0.5361,"top_moves":[[23,23,0.181],[15,16,0.126],[9,16,0.126],[16,15,0.118],[22,15,0.118]]},{"color":"B","action":17,"coord":"D3","winrate_black":null,"top_moves":[]},{"color":"W","action":16,"coord":"C3","winrate_black":0.5345,"top_moves":[[16,23,0.181],[15,17,0.134],[22,16,0.126],[9,16,0.126],[39,13,0.102]]},{"color":"B","action":9,"coord":"C2","winrate_black":null,"top_moves":[]},{"color":"W","action":8,"coord":"B2","winrate_black":0.4972,"top_moves":[[8,48,0.378],[22,25,0.197],[15,17,0.134],[10,17,0.134],[39,8,0.063]]},{"color":"B","action":10,"coord":"D2","winrate_black":null,"top_moves":[]},{"color":"W","action":15,"coord":"B3","winrate_black":0.4688,"top_moves":[[15,25,0.197],[36,21,0.165],[29,16,0.126],[2,16,0.126],[22,16,0.126]]},{"color":"B","action":44,"coord":"C7","winrate_black":null,"top_moves":[]},{"color":"W","action":36,"coord":"B6","winrate_black":0.4882,"top_moves":[[36,29,0.228],[43,26,0.205],[29,20,0.158],[2,14,0.11],[45,12,0.095]]},{"color":"B","action":43,"coord":"B7","winrate_black":null,"top_moves":[]},{"color":"W","action":45,"coord":"D7","winrate_black":0.4358,"top_moves":[[45,20,0.158],[2,14,0.11],[33,14,0.11],[29,14,0.11],[42,13,0.102]]},{"color":"B","action":46,"coord":"E7","winrate_black":null,"top_moves":[]},{"color":"W","action":2,"coord":"C1","winrate_black":0.4914,"top_moves":[[2,23,0.181],[42,18,0.142],[29,10,0.079],[21,9,0.071],[28,7,0.055]]},{"color":"B","action":3,"coord":"D1","winrate_black":null,"top_moves":[]},{"color":"W","action":1,"coord":"B1","winrate_black":0.5063,"top_moves":[[1,19,0.15],[29,14,0.11],[42,12,0.095],[21,10,0.079],[28,10,0.079]]},{"color":"B","action":35,"coord":"A6","winrate_black":null,"top_moves":[]},{"color":"W","action":28,"coord":"A5","winrate_black":0.4102,"top_moves":[[28,61,0.48],[29,24,0.189],[12,11,0.087],[22,7,0.055],[7,1,0.008]]},{"color":"B","action":45,"coord":"D7","winrate_black":null,"top_moves":[]},{"color":"W","action":19,"coord":"F3","winrate_black":0.3906,"top_moves":[[19,19,0.15],[12,16,0.126],[26,16,0.126],[21,14,0.11],[22,13,0.102]]},{"color":"B","action":33,"coord":"F5","winrate_black":null,"top_moves":[]},{"color":"W","action":18,"coord":"E3","winrate_black":0.3968,"top_moves":[[18,27,0.213],[12,23,0.181],[26,20,0.158],[11,15,0.118],[25,15,0.118]]},{"color":"B","action":11,"coord":"E2","winrate_black":null,"top_moves":[]},{"color":"W","action":12,"coord":"F2","winrate_black":0.3708,"top_moves":[[12,44,0.346],[25,37,0.291],[26,25,0.197],[0,1,0.008],[7,1,0.008]]},{"color":"B","action":5,"coord":"F1","winrate_black":null,"top_moves":[]},{"color":"W","action":25,"coord":"E4","winrate_black":0.2286,"top_moves":[[25,30,0.236],[26,25,0.197],[13,16,0.126],[20,15,0.118],[29,14,0.11]]},{"color":"B","action":26,"coord":"F4","winrate_black":null,"top_moves":[]},{"color":"W","action":32,"coord":"E5","winrate_black":0.2757,"top_moves":[[32,28,0.221],[20,27,0.213],[27,22,0.173],[13,21,0.165],[29,12,0.095]]},{"color":"B","action":47,"coord":"F7","winrate_black":null,"top_moves":[]},{"color":"W","action":27,"coord":"G4","winrate_black":0.1237,"top_moves":[[27,18,0.142],[20,15,0.118],[21,15,0.118],[29,15,0.118],[39,15,0.118]]},{"color":"B","action":41,"coord":"G6","winrate_black":null,"top_moves":[]},{"color":"W","action":42,"coord":"A7","winrate_black":0.1099,"top_moves":[[42,16,0.126],[13,15,0.118],[21,15,0.118],[14,15,0.118],[39,15,0.118]]},{"color":"B","action":49,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"W","action":49,"coord":"pass","winrate_black":0.0149,"top_moves":[[49,569,0.867],[39,12,0.018],[13,10,0.015],[35,10,0.015],[40,9,0.014]]}]},{"label":"7\u00d77: AlphaZero vs GNU Go L10 (W+16.5)","board_size":7,"komi":7.5,"black_name":"AlphaZero","white_name":"GNU Go L10","winner":"W","result":"W+16.5","num_moves":69,"final_ownership":[[0,1,-1,-1,-1,-1,-1],[-1,-1,-1,1,0,-1,-1],[-1,1,1,-1,-1,-1,1],[-1,1,1,1,1,1,1],[-1,1,1,1,1,1,-1],[-1,-1,1,1,1,-1,-1],[-1,-1,-1,-1,-1,-1,-1]],"sgf":"(;GM[1]FF[4]SZ[7]KM[7.5]RU[Chinese]PB[AlphaZero]PW[GNU Go L10]RE[W+16.5];B[dd];W[ee];B[ec];W[de];B[ce];W[cf];B[be];W[bf];B[fd];W[fe];B[ed];W[ae];B[bd];W[ad];B[bc];W[ac];B[ab];W[af];B[ef];W[ff];B[df];W[bb];B[cb];W[aa];B[ba];W[ca];B[cc];W[ea];B[db];W[da];B[fg];W[gf];B[eg];W[cg];B[eb];W[fb];B[fa];W[ga];B[fc];W[ba];B[gb];W[gc];B[gd];W[dg];B[ge];W[gg];B[gb];W[ab];B[ef];W[fa];B[eg];W[gc];B[df];W[fg];B[gb];W[];B[df];W[gc];B[ef];W[eg];B[gb];W[];B[df];W[gc];B[bg];W[gb];B[cd];W[];B[])","moves":[{"color":"B","action":24,"coord":"D4","winrate_black":0.5845,"top_moves":[[24,14,0.11],[31,11,0.087],[25,8,0.063],[23,8,0.063],[18,7,0.055]]},{"color":"W","action":18,"coord":"E3","winrate_black":null,"top_moves":[]},{"color":"B","action":32,"coord":"E5","winrate_black":0.5355,"top_moves":[[32,17,0.134],[25,16,0.126],[17,16,0.126],[26,13,0.102],[10,12,0.095]]},{"color":"W","action":17,"coord":"D3","winrate_black":null,"top_moves":[]},{"color":"B","action":16,"coord":"C3","winrate_black":0.5098,"top_moves":[[16,26,0.205],[26,16,0.126],[23,16,0.126],[30,16,0.126],[25,11,0.087]]},{"color":"W","action":9,"coord":"C2","winrate_black":null,"top_moves":[]},{"color":"B","action":15,"coord":"B3","winrate_black":0.4654,"top_moves":[[15,32,0.252],[23,25,0.197],[10,14,0.11],[8,13,0.102],[22,12,0.095]]},{"color":"W","action":8,"coord":"B2","winrate_black":null,"top_moves":[]},{"color":"B","action":26,"coord":"F4","winrate_black":0.506,"top_moves":[[26,22,0.173],[19,20,0.158],[10,16,0.126],[25,13,0.102],[23,10,0.079]]},{"color":"W","action":19,"coord":"F3","winrate_black":null,"top_moves":[]},{"color":"B","action":25,"coord":"E4","winrate_black":0.4677,"top_moves":[[25,19,0.15],[23,15,0.118],[10,14,0.11],[11,11,0.087],[30,11,0.087]]},{"color":"W","action":14,"coord":"A3","winrate_black":null,"top_moves":[]},{"color":"B","action":22,"coord":"B4","winrate_black":0.4814,"top_moves":[[22,63,0.496],[23,41,0.323],[29,4,0.032],[30,2,0.016],[36,2,0.016]]},{"color":"W","action":21,"coord":"A4","winrate_black":null,"top_moves":[]},{"color":"B","action":29,"coord":"B5","winrate_black":0.481,"top_moves":[[29,35,0.276],[23,28,0.221],[28,19,0.15],[30,15,0.118],[36,6,0.047]]},{"color":"W","action":28,"coord":"A5","winrate_black":null,"top_moves":[]},{"color":"B","action":35,"coord":"A6","winrate_black":0.5657,"top_moves":[[35,21,0.165],[11,14,0.11],[37,14,0.11],[7,12,0.095],[30,12,0.095]]},{"color":"W","action":7,"coord":"A2","winrate_black":null,"top_moves":[]},{"color":"B","action":11,"coord":"E2","winrate_black":0.5069,"top_moves":[[11,18,0.142],[10,16,0.126],[12,16,0.126],[37,14,0.11],[20,8,0.063]]},{"color":"W","action":12,"coord":"F2","winrate_black":null,"top_moves":[]},{"color":"B","action":10,"coord":"D2","winrate_black":0.4196,"top_moves":[[10,20,0.158],[20,9,0.071],[37,9,0.071],[30,7,0.055],[38,7,0.055]]},{"color":"W","action":36,"coord":"B6","winrate_black":null,"top_moves":[]},{"color":"B","action":37,"coord":"C6","winrate_black":0.4014,"top_moves":[[37,65,0.512],[30,28,0.221],[23,15,0.118],[1,1,0.008],[5,1,0.008]]},{"color":"W","action":42,"coord":"A7","winrate_black":null,"top_moves":[]},{"color":"B","action":43,"coord":"B7","winrate_black":0.4753,"top_moves":[[43,56,0.441],[30,31,0.244],[23,15,0.118],[20,7,0.055],[5,1,0.008]]},{"color":"W","action":44,"coord":"C7","winrate_black":null,"top_moves":[]},{"color":"B","action":30,"coord":"C5","winrate_black":0.3326,"top_moves":[[30,49,0.386],[23,48,0.378],[38,7,0.055],[45,3,0.024],[4,1,0.008]]},{"color":"W","action":46,"coord":"E7","winrate_black":null,"top_moves":[]},{"color":"B","action":38,"coord":"D6","winrate_black":0.5687,"top_moves":[[38,25,0.197],[5,20,0.158],[20,18,0.142],[13,15,0.118],[39,14,0.11]]},{"color":"W","action":45,"coord":"D7","winrate_black":null,"top_moves":[]},{"color":"B","action":5,"coord":"F1","winrate_black":0.5158,"top_moves":[[5,32,0.252],[20,31,0.244],[39,29,0.228],[40,19,0.15],[3,1,0.008]]},{"color":"W","action":13,"coord":"G2","winrate_black":null,"top_moves":[]},{"color":"B","action":4,"coord":"E1","winrate_black":0.6035,"top_moves":[[4,24,0.189],[39,23,0.181],[40,23,0.181],[3,22,0.173],[20,20,0.158]]},{"color":"W","action":2,"coord":"C1","winrate_black":null,"top_moves":[]},{"color":"B","action":39,"coord":"E6","winrate_black":0.4355,"top_moves":[[39,26,0.205],[47,24,0.189],[40,20,0.158],[20,19,0.15],[34,18,0.142]]},{"color":"W","action":40,"coord":"F6","winrate_black":null,"top_moves":[]},{"color":"B","action":47,"coord":"F7","winrate_black":0.5191,"top_moves":[[47,38,0.299],[33,34,0.268],[34,27,0.213],[20,14,0.11],[41,5,0.039]]},{"color":"W","action":48,"coord":"G7","winrate_black":null,"top_moves":[]},{"color":"B","action":33,"coord":"F5","winrate_black":0.4907,"top_moves":[[33,40,0.315],[41,29,0.228],[34,26,0.205],[20,24,0.189],[27,1,0.008]]},{"color":"W","action":43,"coord":"B7","winrate_black":null,"top_moves":[]},{"color":"B","action":41,"coord":"G6","winrate_black":0.5141,"top_moves":[[41,53,0.417],[27,26,0.205],[34,23,0.181],[20,14,0.11],[3,5,0.039]]},{"color":"W","action":34,"coord":"G5","winrate_black":null,"top_moves":[]},{"color":"B","action":27,"coord":"G4","winrate_black":0.4359,"top_moves":[[27,91,0.717],[3,17,0.134],[20,12,0.095],[6,2,0.016],[23,1,0.008]]},{"color":"W","action":3,"coord":"D1","winrate_black":null,"top_moves":[]},{"color":"B","action":20,"coord":"G3","winrate_black":0.3945,"top_moves":[[20,68,0.535],[41,54,0.425],[23,1,0.008],[0,1,0.008],[31,1,0.008]]},{"color":"W","action":6,"coord":"G1","winrate_black":null,"top_moves":[]},{"color":"B","action":41,"coord":"G6","winrate_black":0.2748,"top_moves":[[41,117,0.921],[10,4,0.032],[11,4,0.032],[23,2,0.016]]},{"color":"W","action":35,"coord":"A6","winrate_black":null,"top_moves":[]},{"color":"B","action":11,"coord":"E2","winrate_black":0.1778,"top_moves":[[11,44,0.346],[10,39,0.307],[47,36,0.283],[0,1,0.008],[5,1,0.008]]},{"color":"W","action":47,"coord":"F7","winrate_black":null,"top_moves":[]},{"color":"B","action":4,"coord":"E1","winrate_black":0.222,"top_moves":[[4,66,0.516],[10,47,0.367],[5,9,0.07],[0,1,0.008],[1,1,0.008]]},{"color":"W","action":34,"coord":"G5","winrate_black":null,"top_moves":[]},{"color":"B","action":10,"coord":"D2","winrate_black":0.1328,"top_moves":[[10,72,0.567],[5,48,0.378],[23,3,0.024],[1,1,0.008],[31,1,0.008]]},{"color":"W","action":5,"coord":"F1","winrate_black":null,"top_moves":[]},{"color":"B","action":41,"coord":"G6","winrate_black":0.1171,"top_moves":[[41,82,0.646],[10,16,0.126],[11,16,0.126],[23,6,0.047],[4,4,0.032]]},{"color":"W","action":49,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"B","action":10,"coord":"D2","winrate_black":0.201,"top_moves":[[10,69,0.535],[11,33,0.256],[4,17,0.132],[1,5,0.039],[0,1,0.008]]},{"color":"W","action":34,"coord":"G5","winrate_black":null,"top_moves":[]},{"color":"B","action":11,"coord":"E2","winrate_black":0.1795,"top_moves":[[11,99,0.773],[4,25,0.195],[23,2,0.016],[1,1,0.008],[31,1,0.008]]},{"color":"W","action":4,"coord":"E1","winrate_black":null,"top_moves":[]},{"color":"B","action":41,"coord":"G6","winrate_black":0.1556,"top_moves":[[41,105,0.814],[10,8,0.062],[11,7,0.054],[23,6,0.046],[31,1,0.008]]},{"color":"W","action":49,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"B","action":10,"coord":"D2","winrate_black":0.1869,"top_moves":[[10,78,0.605],[11,38,0.295],[1,5,0.039],[0,3,0.023],[34,2,0.015]]},{"color":"W","action":34,"coord":"G5","winrate_black":null,"top_moves":[]},{"color":"B","action":1,"coord":"B1","winrate_black":0.0933,"top_moves":[[1,74,0.383],[0,68,0.352],[23,35,0.181],[31,11,0.057],[49,5,0.026]]},{"color":"W","action":41,"coord":"G6","winrate_black":null,"top_moves":[]},{"color":"B","action":23,"coord":"C4","winrate_black":0.0005,"top_moves":[[23,508,0.518],[31,306,0.312],[49,167,0.17]]},{"color":"W","action":49,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"B","action":49,"coord":"pass","winrate_black":0.0,"top_moves":[[49,64,1.0]]}]},{"label":"7\u00d77: AlphaZero vs GNU Go L5 (B+3.5)","board_size":7,"komi":7.5,"black_name":"AlphaZero","white_name":"GNU Go L5","winner":"B","result":"B+3.5","num_moves":41,"final_ownership":[[-1,-1,-1,-1,0,1,0],[-1,-1,-1,-1,-1,-1,-1],[-1,1,-1,-1,1,1,-1],[-1,1,1,1,1,1,-1],[-1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1]],"sgf":"(;GM[1]FF[4]SZ[7]KM[7.5]RU[Chinese]PB[AlphaZero]PW[GNU Go L5]RE[B+3.5];B[dd];W[ce];B[cd];W[de];B[ee];W[ef];B[fe];W[ff];B[be];W[ed];B[fd];W[bf];B[bd];W[ec];B[fc];W[af];B[eb];W[gf];B[cf];W[df];B[dc];W[ae];B[bc];W[ad];B[cb];W[ac];B[ab];W[ge];B[cg];W[dg];B[bg];W[ag];B[ed];W[gd];B[gc];W[];B[cf];W[cg];B[fg];W[];B[])","moves":[{"color":"B","action":24,"coord":"D4","winrate_black":0.5845,"top_moves":[[24,14,0.11],[31,11,0.087],[25,8,0.063],[23,8,0.063],[18,7,0.055]]},{"color":"W","action":16,"coord":"C3","winrate_black":null,"top_moves":[]},{"color":"B","action":23,"coord":"C4","winrate_black":0.5468,"top_moves":[[23,27,0.213],[18,18,0.142],[17,16,0.126],[10,15,0.118],[30,12,0.095]]},{"color":"W","action":17,"coord":"D3","winrate_black":null,"top_moves":[]},{"color":"B","action":18,"coord":"E3","winrate_black":0.5325,"top_moves":[[18,23,0.181],[15,16,0.126],[25,16,0.126],[32,16,0.126],[26,13,0.102]]},{"color":"W","action":11,"coord":"E2","winrate_black":null,"top_moves":[]},{"color":"B","action":19,"coord":"F3","winrate_black":0.5169,"top_moves":[[19,28,0.221],[15,19,0.15],[25,16,0.126],[26,15,0.118],[12,14,0.11]]},{"color":"W","action":12,"coord":"F2","winrate_black":null,"top_moves":[]},{"color":"B","action":15,"coord":"B3","winrate_black":0.5426,"top_moves":[[15,22,0.173],[29,14,0.11],[22,10,0.079],[10,10,0.079],[8,9,0.071]]},{"color":"W","action":25,"coord":"E4","winrate_black":null,"top_moves":[]},{"color":"B","action":26,"coord":"F4","winrate_black":0.6115,"top_moves":[[26,55,0.433],[32,24,0.189],[9,17,0.134],[33,13,0.102],[10,7,0.055]]},{"color":"W","action":8,"coord":"B2","winrate_black":null,"top_moves":[]},{"color":"B","action":22,"coord":"B4","winrate_black":0.5994,"top_moves":[[22,22,0.173],[32,19,0.15],[29,18,0.142],[9,17,0.134],[10,14,0.11]]},{"color":"W","action":32,"coord":"E5","winrate_black":null,"top_moves":[]},{"color":"B","action":33,"coord":"F5","winrate_black":0.4407,"top_moves":[[33,63,0.496],[9,9,0.071],[10,8,0.063],[39,5,0.039],[40,5,0.039]]},{"color":"W","action":7,"coord":"A2","winrate_black":null,"top_moves":[]},{"color":"B","action":39,"coord":"E6","winrate_black":0.7489,"top_moves":[[39,37,0.291],[9,30,0.236],[10,22,0.173],[31,14,0.11],[38,10,0.079]]},{"color":"W","action":13,"coord":"G2","winrate_black":null,"top_moves":[]},{"color":"B","action":9,"coord":"C2","winrate_black":0.7817,"top_moves":[[9,24,0.189],[10,18,0.142],[31,15,0.118],[30,14,0.11],[29,13,0.102]]},{"color":"W","action":10,"coord":"D2","winrate_black":null,"top_moves":[]},{"color":"B","action":31,"coord":"D5","winrate_black":0.7857,"top_moves":[[31,21,0.165],[14,16,0.126],[29,16,0.126],[30,16,0.126],[37,15,0.118]]},{"color":"W","action":14,"coord":"A3","winrate_black":null,"top_moves":[]},{"color":"B","action":29,"coord":"B5","winrate_black":0.722,"top_moves":[[29,17,0.134],[21,16,0.126],[30,16,0.126],[37,16,0.126],[36,16,0.126]]},{"color":"W","action":21,"coord":"A4","winrate_black":null,"top_moves":[]},{"color":"B","action":37,"coord":"C6","winrate_black":0.7431,"top_moves":[[37,25,0.197],[25,16,0.126],[35,16,0.126],[28,16,0.126],[36,16,0.126]]},{"color":"W","action":28,"coord":"A5","winrate_black":null,"top_moves":[]},{"color":"B","action":35,"coord":"A6","winrate_black":0.77,"top_moves":[[35,28,0.221],[25,16,0.126],[36,16,0.126],[20,16,0.126],[43,12,0.095]]},{"color":"W","action":20,"coord":"G3","winrate_black":null,"top_moves":[]},{"color":"B","action":2,"coord":"C1","winrate_black":0.7675,"top_moves":[[2,48,0.378],[25,14,0.11],[5,12,0.095],[47,12,0.095],[27,11,0.087]]},{"color":"W","action":3,"coord":"D1","winrate_black":null,"top_moves":[]},{"color":"B","action":1,"coord":"B1","winrate_black":0.7333,"top_moves":[[1,31,0.244],[27,20,0.158],[5,16,0.126],[25,13,0.102],[47,13,0.102]]},{"color":"W","action":0,"coord":"A1","winrate_black":null,"top_moves":[]},{"color":"B","action":25,"coord":"E4","winrate_black":0.7283,"top_moves":[[25,37,0.291],[9,25,0.197],[27,18,0.142],[47,12,0.095],[5,11,0.087]]},{"color":"W","action":27,"coord":"G4","winrate_black":null,"top_moves":[]},{"color":"B","action":34,"coord":"G5","winrate_black":0.6779,"top_moves":[[34,32,0.252],[47,23,0.181],[9,21,0.165],[41,18,0.142],[5,12,0.095]]},{"color":"W","action":49,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"B","action":9,"coord":"C2","winrate_black":0.7353,"top_moves":[[9,35,0.273],[5,23,0.18],[47,22,0.172],[41,14,0.109],[40,12,0.094]]},{"color":"W","action":2,"coord":"C1","winrate_black":null,"top_moves":[]},{"color":"B","action":5,"coord":"F1","winrate_black":0.7895,"top_moves":[[5,21,0.165],[43,15,0.118],[46,15,0.118],[47,15,0.118],[40,15,0.118]]},{"color":"W","action":49,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"B","action":49,"coord":"pass","winrate_black":0.9493,"top_moves":[[49,76,0.864],[6,1,0.011],[30,1,0.011],[4,1,0.011],[46,1,0.011]]}]},{"label":"5\u00d75: AlphaZero vs GNU Go L10 (B+2.5)","board_size":5,"komi":2.5,"black_name":"AlphaZero","white_name":"GNU Go L10","winner":"B","result":"B+2.5","num_moves":15,"final_ownership":[[0,0,0,0,0],[0,1,1,-1,0],[1,1,1,-1,0],[0,1,1,1,0],[0,-1,1,-1,0]],"sgf":"(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[AlphaZero]PW[GNU Go L10]RE[B+2.5];B[cc];W[cb];B[bb];W[bc];B[bd];W[dc];B[cd];W[ba];B[ac];W[dd];B[db];W[da];B[ca];W[];B[])","moves":[{"color":"B","action":12,"coord":"C3","winrate_black":0.6551,"top_moves":[[12,18,0.142],[7,16,0.126],[11,16,0.126],[13,16,0.126],[16,16,0.126]]},{"color":"W","action":17,"coord":"C4","winrate_black":null,"top_moves":[]},{"color":"B","action":16,"coord":"B4","winrate_black":0.6972,"top_moves":[[16,51,0.402],[18,32,0.252],[8,12,0.095],[11,11,0.087],[6,8,0.063]]},{"color":"W","action":11,"coord":"B3","winrate_black":null,"top_moves":[]},{"color":"B","action":6,"coord":"B2","winrate_black":0.7385,"top_moves":[[6,35,0.276],[18,32,0.252],[7,31,0.244],[13,12,0.095],[8,8,0.063]]},{"color":"W","action":13,"coord":"D3","winrate_black":null,"top_moves":[]},{"color":"B","action":7,"coord":"C2","winrate_black":0.6591,"top_moves":[[7,93,0.732],[10,12,0.095],[8,3,0.024],[18,3,0.024],[3,1,0.008]]},{"color":"W","action":21,"coord":"B5","winrate_black":null,"top_moves":[]},{"color":"B","action":10,"coord":"A3","winrate_black":0.7627,"top_moves":[[10,47,0.37],[15,37,0.291],[18,20,0.158],[8,11,0.087],[5,1,0.008]]},{"color":"W","action":8,"coord":"D2","winrate_black":null,"top_moves":[]},{"color":"B","action":18,"coord":"D4","winrate_black":0.7823,"top_moves":[[18,93,0.732],[3,4,0.032],[23,4,0.032],[22,4,0.032],[19,3,0.024]]},{"color":"W","action":23,"coord":"D5","winrate_black":null,"top_moves":[]},{"color":"B","action":22,"coord":"C5","winrate_black":0.8221,"top_moves":[[22,78,0.614],[19,34,0.268],[3,2,0.016],[14,2,0.016],[4,1,0.008]]},{"color":"W","action":25,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"B","action":25,"coord":"pass","winrate_black":0.9781,"top_moves":[[25,242,0.656],[17,25,0.068],[20,24,0.065],[24,24,0.065],[19,23,0.062]]}]},{"label":"5\u00d75: GNU Go L10 vs AlphaZero (B+0.5)","board_size":5,"komi":2.5,"black_name":"GNU Go L10","white_name":"AlphaZero","winner":"B","result":"B+0.5","num_moves":26,"final_ownership":[[1,1,1,1,1],[1,1,1,1,1],[1,-1,1,1,-1],[-1,-1,1,-1,-1],[-1,-1,-1,-1,-1]],"sgf":"(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[GNU Go L10]PW[AlphaZero]RE[B+0.5];B[cc];W[bb];B[cb];W[bc];B[bd];W[dd];B[cd];W[db];B[dc];W[ca];B[eb];W[da];B[ad];W[ba];B[ac];W[ee];B[ce];W[ec];B[de];W[ab];B[ed];W[ea];B[];W[ec];B[];W[])","moves":[{"color":"B","action":12,"coord":"C3","winrate_black":null,"top_moves":[]},{"color":"W","action":16,"coord":"B4","winrate_black":0.7009,"top_moves":[[16,42,0.331],[6,19,0.15],[18,19,0.15],[8,16,0.126],[17,12,0.095]]},{"color":"B","action":17,"coord":"C4","winrate_black":null,"top_moves":[]},{"color":"W","action":11,"coord":"B3","winrate_black":0.6991,"top_moves":[[11,42,0.331],[6,39,0.307],[18,13,0.102],[8,11,0.087],[13,10,0.079]]},{"color":"B","action":6,"coord":"B2","winrate_black":null,"top_moves":[]},{"color":"W","action":8,"coord":"D2","winrate_black":0.7254,"top_moves":[[8,61,0.48],[13,28,0.221],[18,19,0.15],[7,6,0.047],[1,4,0.032]]},{"color":"B","action":7,"coord":"C2","winrate_black":null,"top_moves":[]},{"color":"W","action":18,"coord":"D4","winrate_black":0.7801,"top_moves":[[18,43,0.339],[13,42,0.331],[22,8,0.063],[14,4,0.032],[19,4,0.032]]},{"color":"B","action":13,"coord":"D3","winrate_black":null,"top_moves":[]},{"color":"W","action":22,"coord":"C5","winrate_black":0.8616,"top_moves":[[22,25,0.197],[23,17,0.134],[3,13,0.102],[21,12,0.095],[19,11,0.087]]},{"color":"B","action":19,"coord":"E4","winrate_black":null,"top_moves":[]},{"color":"W","action":23,"coord":"D5","winrate_black":0.8762,"top_moves":[[23,47,0.37],[21,16,0.126],[9,12,0.095],[3,8,0.063],[5,8,0.063]]},{"color":"B","action":5,"coord":"A2","winrate_black":null,"top_moves":[]},{"color":"W","action":21,"coord":"B5","winrate_black":0.8468,"top_moves":[[21,41,0.323],[9,25,0.197],[3,10,0.079],[14,8,0.063],[2,8,0.063]]},{"color":"B","action":10,"coord":"A3","winrate_black":null,"top_moves":[]},{"color":"W","action":4,"coord":"E1","winrate_black":0.8387,"top_moves":[[4,30,0.236],[9,23,0.181],[3,21,0.165],[2,13,0.102],[14,12,0.095]]},{"color":"B","action":2,"coord":"C1","winrate_black":null,"top_moves":[]},{"color":"W","action":14,"coord":"E3","winrate_black":0.9144,"top_moves":[[14,26,0.205],[24,24,0.189],[15,18,0.142],[0,12,0.095],[25,12,0.095]]},{"color":"B","action":3,"coord":"D1","winrate_black":null,"top_moves":[]},{"color":"W","action":15,"coord":"A4","winrate_black":0.9511,"top_moves":[[15,52,0.397],[24,46,0.351],[1,11,0.084],[0,9,0.069],[20,7,0.053]]},{"color":"B","action":9,"coord":"E2","winrate_black":null,"top_moves":[]},{"color":"W","action":24,"coord":"E5","winrate_black":0.9791,"top_moves":[[24,44,0.31],[0,32,0.225],[25,28,0.197],[1,28,0.197],[20,10,0.07]]},{"color":"B","action":25,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"W","action":14,"coord":"E3","winrate_black":0.9859,"top_moves":[[14,85,0.506],[1,30,0.179],[0,27,0.161],[25,26,0.155]]},{"color":"B","action":25,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"W","action":25,"coord":"pass","winrate_black":0.9902,"top_moves":[[25,55,0.25],[0,50,0.227],[1,50,0.227],[19,47,0.214],[20,18,0.082]]}]},{"label":"5\u00d75: AlphaZero vs GNU Go L5 (B+0.5)","board_size":5,"komi":2.5,"black_name":"AlphaZero","white_name":"GNU Go L5","winner":"B","result":"B+0.5","num_moves":17,"final_ownership":[[0,0,0,0,0],[0,1,0,0,0],[1,1,1,-1,0],[-1,1,1,1,0],[-1,-1,1,-1,0]],"sgf":"(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[AlphaZero]PW[GNU Go L5]RE[B+0.5];B[cc];W[cb];B[bb];W[bc];B[bd];W[ba];B[ac];W[ab];B[db];W[bc];B[ca];W[da];B[bb];W[dc];B[ca];W[];B[])","moves":[{"color":"B","action":12,"coord":"C3","winrate_black":0.6551,"top_moves":[[12,18,0.142],[7,16,0.126],[11,16,0.126],[13,16,0.126],[16,16,0.126]]},{"color":"W","action":17,"coord":"C4","winrate_black":null,"top_moves":[]},{"color":"B","action":16,"coord":"B4","winrate_black":0.6972,"top_moves":[[16,51,0.402],[18,32,0.252],[8,12,0.095],[11,11,0.087],[6,8,0.063]]},{"color":"W","action":11,"coord":"B3","winrate_black":null,"top_moves":[]},{"color":"B","action":6,"coord":"B2","winrate_black":0.7385,"top_moves":[[6,35,0.276],[18,32,0.252],[7,31,0.244],[13,12,0.095],[8,8,0.063]]},{"color":"W","action":21,"coord":"B5","winrate_black":null,"top_moves":[]},{"color":"B","action":10,"coord":"A3","winrate_black":0.7532,"top_moves":[[10,48,0.378],[18,26,0.205],[8,17,0.134],[13,9,0.071],[22,7,0.055]]},{"color":"W","action":15,"coord":"A4","winrate_black":null,"top_moves":[]},{"color":"B","action":18,"coord":"D4","winrate_black":0.8377,"top_moves":[[18,27,0.213],[11,25,0.197],[20,19,0.15],[8,18,0.142],[13,10,0.079]]},{"color":"W","action":11,"coord":"B3","winrate_black":null,"top_moves":[]},{"color":"B","action":22,"coord":"C5","winrate_black":0.7647,"top_moves":[[22,40,0.315],[5,17,0.134],[8,17,0.134],[7,15,0.118],[13,9,0.071]]},{"color":"W","action":23,"coord":"D5","winrate_black":null,"top_moves":[]},{"color":"B","action":16,"coord":"B4","winrate_black":0.6749,"top_moves":[[16,83,0.653],[8,19,0.15],[13,8,0.063],[7,4,0.032],[19,2,0.016]]},{"color":"W","action":13,"coord":"D3","winrate_black":null,"top_moves":[]},{"color":"B","action":22,"coord":"C5","winrate_black":0.7919,"top_moves":[[22,76,0.598],[8,19,0.15],[11,11,0.087],[20,9,0.071],[4,1,0.008]]},{"color":"W","action":25,"coord":"pass","winrate_black":null,"top_moves":[]},{"color":"B","action":25,"coord":"pass","winrate_black":0.9824,"top_moves":[[25,298,0.701],[17,28,0.066],[20,28,0.066],[24,16,0.038],[19,12,0.028]]}]}]};
+
+function el(tag, attrs={}, html="") {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (html) e.innerHTML = html;
+  return e;
+}
+
+function renderKPIs() {
+  const kpi = document.getElementById("kpis");
+  const m5 = DATA.runs["5x5"].metrics || [];
+  const m7 = DATA.runs["7x7"].metrics || [];
+  const e5 = DATA.runs["5x5"].eval || {};
+  const e7 = DATA.runs["7x7"].eval || {};
+  const last5 = m5[m5.length - 1];
+  const last7 = m7[m7.length - 1];
+  const maxEv = Math.max(
+    ...(DATA.benchmark || []).map(x => x.evals_per_sec || 0),
+    ...m5.map(x => x.evals_per_sec || 0),
+    ...m7.map(x => x.evals_per_sec || 0),
+    0
+  );
+  const g5 = last5 ? last5.games_total : 0;
+  const g7 = last7 ? last7.games_total : 0;
+  const b5 = e5.benchmarks || {};
+  const b7 = e7.benchmarks || {};
+  const pm7 = b7.pure_mcts_100 ? `${(b7.pure_mcts_100.winrate * 100).toFixed(0)}%` : "—";
+  const gg5 = b5.gnugo_l10 ? `${b5.gnugo_l10.wins}-${b5.gnugo_l10.losses}-${b5.gnugo_l10.draws}` : "—";
+  const gg7 = b7.gnugo_l1 ? `${b7.gnugo_l1.wins}-${b7.gnugo_l1.losses}-${b7.gnugo_l1.draws}` : "—";
+
+  const items = [
+    { label: "Peak CPU Throughput", value: `${Math.round(maxEv).toLocaleString()} ev/s`, sub: "4 Xeon vCPUs · tiny b4c48 · CL" },
+    { label: "5×5 Self-Play (3.5m)", value: `${g5.toLocaleString()} games`, sub: `vs GNU Go L10: ${gg5} (B:6 W:0)` },
+    { label: "7×7 Self-Play (12m)", value: `${g7.toLocaleString()} games`, sub: `vs PureMCTS-100: ${pm7}` },
+    { label: "7×7 vs GNU Go L1", value: gg7, sub: b7.gnugo_l1 ? `${(b7.gnugo_l1.winrate*100).toFixed(0)}% win rate (balanced colors)` : "Pending" },
+  ];
+  kpi.innerHTML = items.map(it =>
+    `<div class="kpi"><div class="label">${it.label}</div><div class="value">${it.value}</div><div class="sub">${it.sub}</div></div>`
+  ).join("");
+}
+
+function renderLossChart(runKey) {
+  const metrics = (DATA.runs[runKey] || {}).metrics || [];
+  const box = document.getElementById("loss-chart");
+  if (!metrics.length) { box.innerHTML = `<div class="muted">No data for ${runKey}</div>`; return; }
+  const W = 520, H = 230, padL = 42, padR = 14, padT = 14, padB = 30;
+  const maxX = metrics[metrics.length - 1].elapsed_sec || 1;
+  const series = [
+    { key: "loss_policy", color: "#5b9cf5" },
+    { key: "loss_value", color: "#ef6b73" },
+    { key: "loss_ownership", color: "#3ecf8e" },
+    { key: "loss_score", color: "#f5b942" },
+  ];
+  let maxY = 0.5;
+  metrics.forEach(m => series.forEach(s => { if ((m[s.key] || 0) > maxY) maxY = m[s.key]; }));
+  maxY = Math.ceil(maxY * 10) / 10;
+
+  const sx = x => padL + (x / maxX) * (W - padL - padR);
+  const sy = y => padT + (1 - y / maxY) * (H - padT - padB);
+
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxY * i) / 4;
+    const y = sy(val);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#2a3140" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${padL - 6}" y="${y + 4}" fill="#93a0b8" font-size="10" text-anchor="end">${val.toFixed(1)}</text>`;
+  }
+  for (let i = 0; i <= 4; i++) {
+    const t = (maxX * i) / 4;
+    const x = sx(t);
+    grid += `<text x="${x}" y="${H - 8}" fill="#93a0b8" font-size="10" text-anchor="middle">${t < 120 ? Math.round(t)+"s" : (t/60).toFixed(1)+"m"}</text>`;
+  }
+
+  const paths = series.map(s => {
+    const d = metrics.map((m, i) => `${i===0?"M":"L"}${sx(m.elapsed_sec).toFixed(1)},${sy(m[s.key]||0).toFixed(1)}`).join(" ");
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }).join("");
+
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${grid}${paths}</svg>`;
+}
+
+function setupLossTabs() {
+  const tabs = document.getElementById("loss-tabs");
+  const keys = ["7x7", "5x5"].filter(k => (DATA.runs[k].metrics || []).length > 0);
+  if (!keys.length) return;
+  keys.forEach((k, idx) => {
+    const b = el("button", { class: "tab" + (idx === 0 ? " active" : "") }, k === "7x7" ? "7×7 Run" : "5×5 Run");
+    b.onclick = () => {
+      tabs.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      b.classList.add("active");
+      renderLossChart(k);
+    };
+    tabs.appendChild(b);
+  });
+  renderLossChart(keys[0]);
+}
+
+function renderThroughputChart() {
+  const box = document.getElementById("throughput-chart");
+  const bench = (DATA.benchmark || []).slice();
+  if (!bench.length) { box.innerHTML = `<div class="muted">No benchmark data</div>`; return; }
+  // Pick best/representative bars
+  const pick = bench.filter(r =>
+    (r.board_size === 5 && r.preset === "tiny" && r.batch_games === 64 && !r.channels_last) ||
+    (r.board_size === 5 && r.preset === "tiny" && r.batch_games === 32 && r.channels_last) ||
+    (r.board_size === 5 && r.preset === "small" && r.batch_games === 32) ||
+    (r.board_size === 7 && r.preset === "tiny" && r.batch_games === 32 && r.channels_last) ||
+    (r.board_size === 7 && r.preset === "tiny" && r.batch_games === 32 && !r.channels_last) ||
+    (r.board_size === 7 && r.preset === "small" && r.batch_games === 32) ||
+    (r.board_size === 9 && r.preset === "tiny" && r.batch_games === 32) ||
+    (r.board_size === 9 && r.preset === "small" && r.batch_games === 32)
+  );
+  const W = 520, rowH = 26, padL = 135, padR = 64, H = pick.length * rowH + 20;
+  const maxV = Math.max(...pick.map(r => r.evals_per_sec), 100);
+  const colorFor = n => n === 5 ? "#3ecf8e" : (n === 7 ? "#5b9cf5" : "#a78bfa");
+
+  let svg = "";
+  pick.forEach((r, i) => {
+    const y = 10 + i * rowH;
+    const bw = (r.evals_per_sec / maxV) * (W - padL - padR);
+    const label = `${r.board_size}×${r.board_size} ${r.preset} B${r.batch_games}${r.channels_last ? " CL" : ""}`;
+    svg += `<text x="${padL - 8}" y="${y + 16}" fill="#cbd5e1" font-size="11" text-anchor="end">${label}</text>`;
+    svg += `<rect x="${padL}" y="${y + 4}" width="${bw.toFixed(1)}" height="16" rx="4" fill="${colorFor(r.board_size)}" opacity="0.9"/>`;
+    svg += `<text x="${padL + bw + 6}" y="${y + 16}" fill="#e6e9f0" font-size="11" font-weight="600">${Math.round(r.evals_per_sec).toLocaleString()}/s</text>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+}
+
+function wrClass(wr) { return wr >= 0.7 ? "win-good" : (wr >= 0.45 ? "win-mid" : "win-low"); }
+
+function renderBenchTable() {
+  const box = document.getElementById("bench-table");
+  let rows = "";
+  for (const rk of ["5x5", "7x7"]) {
+    const ev = (DATA.runs[rk] || {}).eval || {};
+    const b = ev.benchmarks || {};
+    for (const [k, v] of Object.entries(b)) {
+      const name = k === "random" ? "Random" : (k.startsWith("pure_mcts_") ? `Pure MCTS (${v.pure_sims} sims)` : `GNU Go L${v.level}`);
+      const detail = v.b_wins !== undefined ? ` (B:${v.b_wins} W:${v.w_wins})` : "";
+      rows += `<tr>
+        <td><b>${rk === "5x5" ? "5×5" : "7×7"}</b></td>
+        <td>${name}</td>
+        <td>${v.wins}-${v.losses}-${v.draws}${detail}</td>
+        <td class="${wrClass(v.winrate)}">${(v.winrate * 100).toFixed(1)}%</td>
+      </tr>`;
+    }
+  }
+  if (!rows) { box.innerHTML = `<div class="muted">No benchmark results yet.</div>`; return; }
+  box.innerHTML = `<table><thead><tr><th>Board</th><th>Opponent</th><th>W-L-D</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderLadderTable() {
+  const box = document.getElementById("ladder-table");
+  let rows = "";
+  for (const rk of ["5x5", "7x7"]) {
+    const ladder = ((DATA.runs[rk] || {}).eval || {}).ladder || [];
+    for (const l of ladder) {
+      const elo = l.elo_diff >= 0 ? `+${Math.round(l.elo_diff)}` : `${Math.round(l.elo_diff)}`;
+      rows += `<tr>
+        <td><b>${rk === "5x5" ? "5×5" : "7×7"}</b></td>
+        <td>final vs ${l.opponent.replace(".pt","")}</td>
+        <td>${l.wins_a}-${l.losses_a}-${l.draws}</td>
+        <td class="${wrClass(l.winrate_a)}">${(l.winrate_a*100).toFixed(0)}% (${elo} Elo)</td>
+      </tr>`;
+    }
+  }
+  if (!rows) { box.innerHTML = `<div class="muted">No ladder results yet.</div>`; return; }
+  box.innerHTML = `<table><thead><tr><th>Board</th><th>Matchup</th><th>W-L-D</th><th>Win Rate</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ===== Interactive Go Board Replay Viewer (with real captures!) =====
+const COLS = "ABCDEFGHJKLMNOPQRST";
+let curGame = null;
+let curIdx = 0;
+let boardStates = [];
+let playTimer = null;
+
+function computeBoardStates(game) {
+  const n = game.board_size;
+  let grid = Array.from({length: n}, () => Array(n).fill(0));
+  const states = [grid.map(r => r.slice())];
+
+  const neighbors = (r, c) => {
+    const res = [];
+    if (r > 0) res.push([r-1, c]);
+    if (r+1 < n) res.push([r+1, c]);
+    if (c > 0) res.push([r, c-1]);
+    if (c+1 < n) res.push([r, c+1]);
+    return res;
+  };
+  const groupLibs = (g, r, c) => {
+    const col = g[r][c];
+    const seen = new Set([`${r},${c}`]);
+    const st = [[r,c]], grp = [];
+    let hasLib = false;
+    while (st.length) {
+      const [cr, cc] = st.pop();
+      grp.push([cr, cc]);
+      for (const [nr, nc] of neighbors(cr, cc)) {
+        if (g[nr][nc] === 0) hasLib = true;
+        else if (g[nr][nc] === col && !seen.has(`${nr},${nc}`)) {
+          seen.add(`${nr},${nc}`); st.push([nr, nc]);
+        }
+      }
+    }
+    return { grp, hasLib };
+  };
+
+  for (const m of game.moves) {
+    grid = grid.map(r => r.slice());
+    const col = m.color === "B" ? 1 : 2;
+    const opp = 3 - col;
+    if (m.action >= 0 && m.action < n * n) {
+      const r = Math.floor(m.action / n), c = m.action % n;
+      grid[r][c] = col;
+      for (const [nr, nc] of neighbors(r, c)) {
+        if (grid[nr][nc] === opp) {
+          const { grp, hasLib } = groupLibs(grid, nr, nc);
+          if (!hasLib) grp.forEach(([gr, gc]) => { grid[gr][gc] = 0; });
+        }
+      }
+    }
+    states.push(grid.map(r => r.slice()));
+  }
+  return states;
+}
+
+function drawBoard() {
+  if (!curGame) return;
+  const svg = document.getElementById("go-board");
+  const n = curGame.board_size;
+  const W = 420, pad = 34;
+  const step = (W - 2 * pad) / (n - 1);
+  const cx = c => pad + c * step;
+  const cy = r => W - pad - r * step; // row 0 at bottom!
+
+  let out = `<rect x="0" y="0" width="${W}" height="${W}" rx="10" fill="#dcb35c"/>`;
+  // Grid lines
+  for (let i = 0; i < n; i++) {
+    out += `<line x1="${cx(0)}" y1="${cy(i)}" x2="${cx(n-1)}" y2="${cy(i)}" stroke="#5c4220" stroke-width="1.2"/>`;
+    out += `<line x1="${cx(i)}" y1="${cy(0)}" x2="${cx(i)}" y2="${cy(n-1)}" stroke="#5c4220" stroke-width="1.2"/>`;
+    out += `<text x="${cx(i)}" y="${W - 10}" font-size="11" fill="#463116" text-anchor="middle" font-weight="600">${COLS[i]}</text>`;
+    out += `<text x="${cx(i)}" y="19" font-size="11" fill="#463116" text-anchor="middle" font-weight="600">${COLS[i]}</text>`;
+    out += `<text x="14" y="${cy(i)+4}" font-size="11" fill="#463116" text-anchor="middle" font-weight="600">${i+1}</text>`;
+    out += `<text x="${W-14}" y="${cy(i)+4}" font-size="11" fill="#463116" text-anchor="middle" font-weight="600">${i+1}</text>`;
+  }
+  // Star points
+  const stars = n === 5 ? [[2,2]] : (n === 7 ? [[2,2],[2,4],[4,2],[4,4],[3,3]] : [[2,2],[2,6],[6,2],[6,6],[4,4]]);
+  stars.forEach(([r,c]) => { out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="3.2" fill="#4a3519"/>`; });
+
+  // Final ownership overlay
+  const showOwn = document.getElementById("chk-own").checked;
+  if (showOwn && curGame.final_ownership) {
+    const hs = step * 0.42;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const o = curGame.final_ownership[r][c];
+        if (o === 1) out += `<rect x="${cx(c)-hs}" y="${cy(r)-hs}" width="${hs*2}" height="${hs*2}" rx="3" fill="rgba(15,20,30,0.42)"/>`;
+        else if (o === -1) out += `<rect x="${cx(c)-hs}" y="${cy(r)-hs}" width="${hs*2}" height="${hs*2}" rx="3" fill="rgba(255,255,255,0.55)"/>`;
+      }
+    }
+  }
+
+  // Stones
+  const grid = boardStates[curIdx];
+  const stoneR = step * 0.45;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const s = grid[r][c];
+      if (!s) continue;
+      if (s === 1) {
+        out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${stoneR}" fill="#14181f" stroke="#000" stroke-width="1"/>`;
+        out += `<circle cx="${cx(c)-stoneR*0.28}" cy="${cy(r)-stoneR*0.28}" r="${stoneR*0.22}" fill="rgba(255,255,255,0.18)"/>`;
+      } else {
+        out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${stoneR}" fill="#f5f5f0" stroke="#7c7568" stroke-width="1"/>`;
+        out += `<circle cx="${cx(c)-stoneR*0.26}" cy="${cy(r)-stoneR*0.26}" r="${stoneR*0.22}" fill="rgba(255,255,255,0.85)"/>`;
+      }
+    }
+  }
+
+  // Last move marker
+  if (curIdx > 0) {
+    const lm = curGame.moves[curIdx - 1];
+    if (lm.action >= 0 && lm.action < n * n) {
+      const r = Math.floor(lm.action / n), c = lm.action % n;
+      out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${stoneR*0.32}" fill="none" stroke="${lm.color==='B'?'#fff':'#111'}" stroke-width="2.2"/>`;
+    }
+  }
+
+  // Next move's top-5 MCTS heatmap (AlphaZero turn)
+  const showPol = document.getElementById("chk-policy").checked;
+  const nextMove = curGame.moves[curIdx];
+  if (showPol && nextMove && nextMove.top_moves && nextMove.top_moves.length) {
+    nextMove.top_moves.forEach(([act, visits, prob], idx) => {
+      if (act >= 0 && act < n * n) {
+        const r = Math.floor(act / n), c = act % n;
+        const alpha = 0.25 + 0.6 * prob;
+        const fill = idx === 0 ? `rgba(62,207,142,${alpha})` : `rgba(91,156,245,${alpha})`;
+        out += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${stoneR*0.58}" fill="${fill}" stroke="#fff" stroke-width="1.2"/>`;
+        out += `<text x="${cx(c)}" y="${cy(r)+3.5}" font-size="9.5" fill="#0b1020" text-anchor="middle" font-weight="700">${Math.round(prob*100)}%</text>`;
+      }
+    });
+  }
+
+  svg.innerHTML = out;
+  updateReplayUI();
+}
+
+function actToCoord(act, n) {
+  if (act < 0 || act >= n * n) return "pass";
+  return COLS[act % n] + (Math.floor(act / n) + 1);
+}
+
+function updateReplayUI() {
+  const total = curGame.moves.length;
+  document.getElementById("move-slider").max = total;
+  document.getElementById("move-slider").value = curIdx;
+  document.getElementById("move-label").textContent = `Move ${curIdx} / ${total}`;
+  const lm = curIdx > 0 ? curGame.moves[curIdx - 1] : null;
+  document.getElementById("last-move-label").textContent = lm ? `${lm.color === 'B' ? 'Black' : 'White'} played ${lm.coord}` : "Initial empty board";
+
+  // Find latest known winrate <= curIdx
+  let wrB = null;
+  for (let i = Math.min(curIdx, total - 1); i >= 0; i--) {
+    if (curGame.moves[i] && curGame.moves[i].winrate_black !== null) {
+      wrB = curGame.moves[i].winrate_black; break;
+    }
+  }
+  if (wrB !== null) {
+    document.getElementById("wr-black").style.width = `${(wrB * 100).toFixed(1)}%`;
+    document.getElementById("wr-b-txt").textContent = `Black ${(wrB * 100).toFixed(1)}%`;
+    document.getElementById("wr-w-txt").textContent = `White ${((1 - wrB) * 100).toFixed(1)}%`;
+  } else {
+    document.getElementById("wr-black").style.width = `50%`;
+    document.getElementById("wr-b-txt").textContent = "Black —";
+    document.getElementById("wr-w-txt").textContent = "White —";
+  }
+
+  // Top-5 moves panel (for next move if AlphaZero turn)
+  const tmBox = document.getElementById("top-moves");
+  const nm = curGame.moves[curIdx];
+  if (nm && nm.top_moves && nm.top_moves.length) {
+    tmBox.innerHTML = nm.top_moves.map(([act, visits, prob]) =>
+      `<div class="tm-row"><span><b>${actToCoord(act, curGame.board_size)}</b></span><div class="tm-bar-bg"><div class="tm-bar-fill" style="width:${(prob*100).toFixed(1)}%"></div></div><span style="text-align:right;color:var(--muted)">${visits} (${(prob*100).toFixed(0)}%)</span></div>`
+    ).join("");
+  } else {
+    tmBox.innerHTML = `<div class="muted">${curIdx >= total ? "End of game." : "Opponent move (no MCTS tree stats)."}</div>`;
+  }
+
+  // Mini winrate sparkline
+  const wBox = document.getElementById("wr-chart");
+  const pts = curGame.moves.map((m, i) => m.winrate_black !== null ? { i: i + 1, w: m.winrate_black } : null).filter(Boolean);
+  if (pts.length >= 2) {
+    const W = 400, H = 76;
+    const sx = i => 8 + (i / Math.max(1, total)) * (W - 16);
+    const sy = w => 6 + (1 - w) * (H - 12);
+    const d = pts.map((p, idx) => `${idx===0?"M":"L"}${sx(p.i).toFixed(1)},${sy(p.w).toFixed(1)}`).join(" ");
+    const cxLine = sx(curIdx).toFixed(1);
+    wBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="background:#0f1219;border:1px solid var(--border);border-radius:8px">
+      <line x1="8" y1="${H/2}" x2="${W-8}" y2="${H/2}" stroke="#2a3140" stroke-dasharray="3 3"/>
+      <path d="${d}" fill="none" stroke="#5b9cf5" stroke-width="2"/>
+      <line x1="${cxLine}" y1="0" x2="${cxLine}" y2="${H}" stroke="#f5b942" stroke-width="1.5" opacity="0.85"/>
+    </svg>`;
+  } else {
+    wBox.innerHTML = "";
+  }
+}
+
+function loadGame(idx) {
+  stopPlay();
+  curGame = DATA.games[idx];
+  if (!curGame) return;
+  boardStates = computeBoardStates(curGame);
+  curIdx = 0;
+  document.getElementById("game-meta").innerHTML =
+    `<b>⚫ ${curGame.black_name}</b> vs <b>⚪ ${curGame.white_name}</b> · Result: <span class="win-good">${curGame.result}</span> · Komi: ${curGame.komi} · ${curGame.num_moves} moves`;
+  document.getElementById("sgf-box").textContent = curGame.sgf;
+  drawBoard();
+}
+
+function stopPlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  document.getElementById("btn-play").textContent = "Play";
+}
+
+function setupReplay() {
+  const sel = document.getElementById("game-select");
+  if (!DATA.games.length) { sel.innerHTML = `<option>No saved games</option>`; return; }
+  DATA.games.forEach((g, i) => sel.appendChild(el("option", { value: i }, g.label)));
+  sel.onchange = () => loadGame(Number(sel.value));
+  document.getElementById("btn-first").onclick = () => { stopPlay(); curIdx = 0; drawBoard(); };
+  document.getElementById("btn-prev").onclick = () => { stopPlay(); curIdx = Math.max(0, curIdx - 1); drawBoard(); };
+  document.getElementById("btn-next").onclick = () => { stopPlay(); curIdx = Math.min(curGame.moves.length, curIdx + 1); drawBoard(); };
+  document.getElementById("btn-last").onclick = () => { stopPlay(); curIdx = curGame.moves.length; drawBoard(); };
+  document.getElementById("move-slider").oninput = e => { stopPlay(); curIdx = Number(e.target.value); drawBoard(); };
+  document.getElementById("chk-policy").onchange = drawBoard;
+  document.getElementById("chk-own").onchange = drawBoard;
+  document.getElementById("btn-play").onclick = () => {
+    if (playTimer) { stopPlay(); return; }
+    if (curIdx >= curGame.moves.length) curIdx = 0;
+    document.getElementById("btn-play").textContent = "Pause";
+    playTimer = setInterval(() => {
+      if (curIdx >= curGame.moves.length) { stopPlay(); return; }
+      curIdx++; drawBoard();
+    }, 650);
+  };
+  document.getElementById("btn-copy-sgf").onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(curGame.sgf);
+    const b = document.getElementById("btn-copy-sgf");
+    b.textContent = "Copied!"; setTimeout(() => b.textContent = "Copy SGF", 1200);
+  };
+  loadGame(0);
+}
+
+renderKPIs();
+setupLossTabs();
+renderThroughputChart();
+renderBenchTable();
+renderLadderTable();
+setupReplay();
+</script>
+</body>
+</html>

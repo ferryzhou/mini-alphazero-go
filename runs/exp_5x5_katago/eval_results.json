@@ -1,0 +1,4402 @@
+{
+  "run_dir": "runs/exp_5x5_katago",
+  "checkpoint": "runs/exp_5x5_katago/checkpoints/final.pt",
+  "board_size": 5,
+  "komi": 2.5,
+  "eval_sims": 128,
+  "meta": {
+    "iter": 24,
+    "elapsed_sec": 215.28,
+    "komi": 2.5,
+    "games_finished": 909,
+    "total_samples": 7091,
+    "total_evals": 1314630,
+    "grad_steps": 464
+  },
+  "benchmarks": {
+    "random": {
+      "wins": 20,
+      "losses": 0,
+      "draws": 0,
+      "games": 20,
+      "winrate": 1.0
+    },
+    "pure_mcts_100": {
+      "wins": 20,
+      "losses": 0,
+      "draws": 0,
+      "games": 20,
+      "pure_sims": 100,
+      "winrate": 1.0
+    },
+    "gnugo_l1": {
+      "wins": 6,
+      "losses": 6,
+      "draws": 0,
+      "b_wins": 6,
+      "w_wins": 0,
+      "games": 12,
+      "level": 1,
+      "winrate": 0.5
+    },
+    "gnugo_l5": {
+      "wins": 6,
+      "losses": 6,
+      "draws": 0,
+      "b_wins": 6,
+      "w_wins": 0,
+      "games": 12,
+      "level": 5,
+      "winrate": 0.5
+    },
+    "gnugo_l10": {
+      "wins": 6,
+      "losses": 6,
+      "draws": 0,
+      "b_wins": 6,
+      "w_wins": 0,
+      "games": 12,
+      "level": 10,
+      "winrate": 0.5
+    }
+  },
+  "ladder": [
+    {
+      "opponent": "iter_000.pt",
+      "opp_iter": 0,
+      "wins_a": 20,
+      "losses_a": 0,
+      "draws": 0,
+      "a_black_wins": 10,
+      "a_white_wins": 10,
+      "finished": 20,
+      "winrate_a": 1.0,
+      "elo_diff": 1199.8261952903777
+    },
+    {
+      "opponent": "iter_008.pt",
+      "opp_iter": 8,
+      "wins_a": 20,
+      "losses_a": 0,
+      "draws": 0,
+      "a_black_wins": 10,
+      "a_white_wins": 10,
+      "finished": 20,
+      "winrate_a": 1.0,
+      "elo_diff": 1199.8261952903777
+    },
+    {
+      "opponent": "iter_016.pt",
+      "opp_iter": 16,
+      "wins_a": 10,
+      "losses_a": 10,
+      "draws": 0,
+      "a_black_wins": 10,
+      "a_white_wins": 0,
+      "finished": 20,
+      "winrate_a": 0.5,
+      "elo_diff": -0.0
+    },
+    {
+      "opponent": "iter_024.pt",
+      "opp_iter": 24,
+      "wins_a": 10,
+      "losses_a": 10,
+      "draws": 0,
+      "a_black_wins": 10,
+      "a_white_wins": 0,
+      "finished": 20,
+      "winrate_a": 0.5,
+      "elo_diff": -0.0
+    }
+  ],
+  "saved_games": [
+    {
+      "board_size": 5,
+      "komi": 2.5,
+      "black_name": "AlphaZero",
+      "white_name": "PureMCTS-100",
+      "winner": "B",
+      "result": "B+2.5",
+      "black_score": 14.0,
+      "white_score": 11.5,
+      "num_moves": 28,
+      "final_ownership": [
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          -1,
+          1,
+          -1
+        ]
+      ],
+      "moves": [
+        {
+          "move_num": 1,
+          "color": "B",
+          "action": 12,
+          "coord": "C3",
+          "sgf": "cc",
+          "winrate_black": 0.6551,
+          "top_moves": [
+            {
+              "coord": "C3",
+              "action": 12,
+              "visits": 18,
+              "prob": 0.1417
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 16,
+              "prob": 0.126
+            }
+          ]
+        },
+        {
+          "move_num": 2,
+          "color": "W",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 3,
+          "color": "B",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.7587,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 33,
+              "prob": 0.2598
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 15,
+              "prob": 0.1181
+            }
+          ]
+        },
+        {
+          "move_num": 4,
+          "color": "W",
+          "action": 6,
+          "coord": "B2",
+          "sgf": "bd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 5,
+          "color": "B",
+          "action": 18,
+          "coord": "D4",
+          "sgf": "db",
+          "winrate_black": 0.7918,
+          "top_moves": [
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 34,
+              "prob": 0.2677
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 16,
+              "prob": 0.126
+            }
+          ]
+        },
+        {
+          "move_num": 6,
+          "color": "W",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 7,
+          "color": "B",
+          "action": 8,
+          "coord": "D2",
+          "sgf": "dd",
+          "winrate_black": 0.8134,
+          "top_moves": [
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 38,
+              "prob": 0.2992
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 25,
+              "prob": 0.1969
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 18,
+              "prob": 0.1417
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 5,
+              "prob": 0.0394
+            }
+          ]
+        },
+        {
+          "move_num": 8,
+          "color": "W",
+          "action": 15,
+          "coord": "A4",
+          "sgf": "ab",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 9,
+          "color": "B",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": 0.847,
+          "top_moves": [
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 40,
+              "prob": 0.315
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 28,
+              "prob": 0.2205
+            },
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 15,
+              "prob": 0.1181
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 13,
+              "prob": 0.1024
+            }
+          ]
+        },
+        {
+          "move_num": 10,
+          "color": "W",
+          "action": 13,
+          "coord": "D3",
+          "sgf": "dc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 11,
+          "color": "B",
+          "action": 7,
+          "coord": "C2",
+          "sgf": "cd",
+          "winrate_black": 0.9373,
+          "top_moves": [
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 13,
+              "prob": 0.1024
+            }
+          ]
+        },
+        {
+          "move_num": 12,
+          "color": "W",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 13,
+          "color": "B",
+          "action": 10,
+          "coord": "A3",
+          "sgf": "ac",
+          "winrate_black": 0.9552,
+          "top_moves": [
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 16,
+              "prob": 0.125
+            },
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 16,
+              "prob": 0.125
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 16,
+              "prob": 0.125
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 15,
+              "prob": 0.1172
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 13,
+              "prob": 0.1016
+            }
+          ]
+        },
+        {
+          "move_num": 14,
+          "color": "W",
+          "action": 2,
+          "coord": "C1",
+          "sgf": "ce",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 15,
+          "color": "B",
+          "action": 14,
+          "coord": "E3",
+          "sgf": "ec",
+          "winrate_black": 0.9717,
+          "top_moves": [
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 17,
+              "prob": 0.1328
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 16,
+              "prob": 0.125
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 15,
+              "prob": 0.1172
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 14,
+              "prob": 0.1094
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 12,
+              "prob": 0.0938
+            }
+          ]
+        },
+        {
+          "move_num": 16,
+          "color": "W",
+          "action": 24,
+          "coord": "E5",
+          "sgf": "ea",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 17,
+          "color": "B",
+          "action": 20,
+          "coord": "A5",
+          "sgf": "aa",
+          "winrate_black": 0.9672,
+          "top_moves": [
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 18,
+              "prob": 0.1343
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 17,
+              "prob": 0.1269
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 17,
+              "prob": 0.1269
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 17,
+              "prob": 0.1269
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 15,
+              "prob": 0.1119
+            }
+          ]
+        },
+        {
+          "move_num": 18,
+          "color": "W",
+          "action": 3,
+          "coord": "D1",
+          "sgf": "de",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 19,
+          "color": "B",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": 0.9733,
+          "top_moves": [
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 17,
+              "prob": 0.125
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 17,
+              "prob": 0.125
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 17,
+              "prob": 0.125
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 17,
+              "prob": 0.125
+            },
+            {
+              "coord": "E1",
+              "action": 4,
+              "visits": 14,
+              "prob": 0.1029
+            }
+          ]
+        },
+        {
+          "move_num": 20,
+          "color": "W",
+          "action": 0,
+          "coord": "A1",
+          "sgf": "ae",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 21,
+          "color": "B",
+          "action": 17,
+          "coord": "C4",
+          "sgf": "cb",
+          "winrate_black": 0.9887,
+          "top_moves": [
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 22,
+              "prob": 0.1571
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 19,
+              "prob": 0.1357
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 19,
+              "prob": 0.1357
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 18,
+              "prob": 0.1286
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 17,
+              "prob": 0.1214
+            }
+          ]
+        },
+        {
+          "move_num": 22,
+          "color": "W",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 23,
+          "color": "B",
+          "action": 5,
+          "coord": "A2",
+          "sgf": "ad",
+          "winrate_black": 0.9915,
+          "top_moves": [
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 20,
+              "prob": 0.137
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 20,
+              "prob": 0.137
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 20,
+              "prob": 0.137
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 19,
+              "prob": 0.1301
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 18,
+              "prob": 0.1233
+            }
+          ]
+        },
+        {
+          "move_num": 24,
+          "color": "W",
+          "action": 1,
+          "coord": "B1",
+          "sgf": "be",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 25,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": 0.9964,
+          "top_moves": [
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 55,
+              "prob": 0.2444
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 36,
+              "prob": 0.16
+            },
+            {
+              "coord": "E1",
+              "action": 4,
+              "visits": 34,
+              "prob": 0.1511
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 29,
+              "prob": 0.1289
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 27,
+              "prob": 0.12
+            }
+          ]
+        },
+        {
+          "move_num": 26,
+          "color": "W",
+          "action": 9,
+          "coord": "E2",
+          "sgf": "ed",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 27,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": 0.9976,
+          "top_moves": [
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 103,
+              "prob": 0.3093
+            },
+            {
+              "coord": "E1",
+              "action": 4,
+              "visits": 74,
+              "prob": 0.2222
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 52,
+              "prob": 0.1562
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 45,
+              "prob": 0.1351
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 30,
+              "prob": 0.0901
+            }
+          ]
+        },
+        {
+          "move_num": 28,
+          "color": "W",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        }
+      ],
+      "sgf": "(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[AlphaZero]PW[PureMCTS-100]RE[B+2.5];B[cc];W[ca];B[bb];W[bd];B[db];W[ba];B[dd];W[ab];B[bc];W[dc];B[cd];W[];B[ac];W[ce];B[ec];W[ea];B[aa];W[de];B[da];W[ae];B[cb];W[ca];B[ad];W[be];B[];W[ed];B[];W[])"
+    },
+    {
+      "board_size": 5,
+      "komi": 2.5,
+      "black_name": "AlphaZero",
+      "white_name": "GNU Go L1",
+      "winner": "B",
+      "result": "B+R",
+      "black_score": 7.0,
+      "white_score": 8.5,
+      "num_moves": 13,
+      "final_ownership": [
+        [
+          -1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          -1,
+          1,
+          -1,
+          -1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          -1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "moves": [
+        {
+          "move_num": 1,
+          "color": "B",
+          "action": 12,
+          "coord": "C3",
+          "sgf": "cc",
+          "winrate_black": 0.6551,
+          "top_moves": [
+            {
+              "coord": "C3",
+              "action": 12,
+              "visits": 18,
+              "prob": 0.1417
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 16,
+              "prob": 0.126
+            }
+          ]
+        },
+        {
+          "move_num": 2,
+          "color": "W",
+          "action": 17,
+          "coord": "C4",
+          "sgf": "cb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 3,
+          "color": "B",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.6972,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 51,
+              "prob": 0.4016
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 32,
+              "prob": 0.252
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 4,
+          "color": "W",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 5,
+          "color": "B",
+          "action": 6,
+          "coord": "B2",
+          "sgf": "bd",
+          "winrate_black": 0.7385,
+          "top_moves": [
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 35,
+              "prob": 0.2756
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 32,
+              "prob": 0.252
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 31,
+              "prob": 0.2441
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 6,
+          "color": "W",
+          "action": 7,
+          "coord": "C2",
+          "sgf": "cd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 7,
+          "color": "B",
+          "action": 13,
+          "coord": "D3",
+          "sgf": "dc",
+          "winrate_black": 0.7178,
+          "top_moves": [
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 99,
+              "prob": 0.7795
+            },
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 5,
+              "prob": 0.0394
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 3,
+              "prob": 0.0236
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 3,
+              "prob": 0.0236
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 2,
+              "prob": 0.0157
+            }
+          ]
+        },
+        {
+          "move_num": 8,
+          "color": "W",
+          "action": 8,
+          "coord": "D2",
+          "sgf": "dd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 9,
+          "color": "B",
+          "action": 18,
+          "coord": "D4",
+          "sgf": "db",
+          "winrate_black": 0.7337,
+          "top_moves": [
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 76,
+              "prob": 0.5984
+            },
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 2,
+              "prob": 0.0157
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 2,
+              "prob": 0.0157
+            }
+          ]
+        },
+        {
+          "move_num": 10,
+          "color": "W",
+          "action": 1,
+          "coord": "B1",
+          "sgf": "be",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 11,
+          "color": "B",
+          "action": 10,
+          "coord": "A3",
+          "sgf": "ac",
+          "winrate_black": 0.8193,
+          "top_moves": [
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 79,
+              "prob": 0.622
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 27,
+              "prob": 0.2126
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 3,
+              "prob": 0.0236
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 2,
+              "prob": 0.0157
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 2,
+              "prob": 0.0157
+            }
+          ]
+        },
+        {
+          "move_num": 12,
+          "color": "W",
+          "action": 5,
+          "coord": "A2",
+          "sgf": "ad",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 13,
+          "color": "B",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": 0.876,
+          "top_moves": [
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 52,
+              "prob": 0.4094
+            },
+            {
+              "coord": "A1",
+              "action": 0,
+              "visits": 48,
+              "prob": 0.378
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 6,
+              "prob": 0.0472
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 3,
+              "prob": 0.0236
+            }
+          ]
+        }
+      ],
+      "sgf": "(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[AlphaZero]PW[GNU Go L1]RE[B+R];B[cc];W[cb];B[bb];W[bc];B[bd];W[cd];B[dc];W[dd];B[db];W[be];B[ac];W[ad];B[bc])"
+    },
+    {
+      "board_size": 5,
+      "komi": 2.5,
+      "black_name": "GNU Go L1",
+      "white_name": "AlphaZero",
+      "winner": "B",
+      "result": "B+11.5",
+      "black_score": 18.0,
+      "white_score": 6.5,
+      "num_moves": 31,
+      "final_ownership": [
+        [
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        [
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          -1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          1
+        ]
+      ],
+      "moves": [
+        {
+          "move_num": 1,
+          "color": "B",
+          "action": 12,
+          "coord": "C3",
+          "sgf": "cc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 2,
+          "color": "W",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.7009,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 12,
+              "prob": 0.0945
+            }
+          ]
+        },
+        {
+          "move_num": 3,
+          "color": "B",
+          "action": 17,
+          "coord": "C4",
+          "sgf": "cb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 4,
+          "color": "W",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": 0.6991,
+          "top_moves": [
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 39,
+              "prob": 0.3071
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 13,
+              "prob": 0.1024
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 10,
+              "prob": 0.0787
+            }
+          ]
+        },
+        {
+          "move_num": 5,
+          "color": "B",
+          "action": 6,
+          "coord": "B2",
+          "sgf": "bd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 6,
+          "color": "W",
+          "action": 8,
+          "coord": "D2",
+          "sgf": "dd",
+          "winrate_black": 0.7254,
+          "top_moves": [
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 61,
+              "prob": 0.4803
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 28,
+              "prob": 0.2205
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 6,
+              "prob": 0.0472
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 4,
+              "prob": 0.0315
+            }
+          ]
+        },
+        {
+          "move_num": 7,
+          "color": "B",
+          "action": 7,
+          "coord": "C2",
+          "sgf": "cd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 8,
+          "color": "W",
+          "action": 18,
+          "coord": "D4",
+          "sgf": "db",
+          "winrate_black": 0.7801,
+          "top_moves": [
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 43,
+              "prob": 0.3386
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 4,
+              "prob": 0.0315
+            }
+          ]
+        },
+        {
+          "move_num": 9,
+          "color": "B",
+          "action": 13,
+          "coord": "D3",
+          "sgf": "dc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 10,
+          "color": "W",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": 0.8616,
+          "top_moves": [
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 25,
+              "prob": 0.1969
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 17,
+              "prob": 0.1339
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 13,
+              "prob": 0.1024
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 11,
+              "prob": 0.0866
+            }
+          ]
+        },
+        {
+          "move_num": 11,
+          "color": "B",
+          "action": 19,
+          "coord": "E4",
+          "sgf": "eb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 12,
+          "color": "W",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": 0.8762,
+          "top_moves": [
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 47,
+              "prob": 0.3701
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 13,
+          "color": "B",
+          "action": 10,
+          "coord": "A3",
+          "sgf": "ac",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 14,
+          "color": "W",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": 0.8558,
+          "top_moves": [
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 46,
+              "prob": 0.3622
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 15,
+              "prob": 0.1181
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 14,
+              "prob": 0.1102
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 10,
+              "prob": 0.0787
+            }
+          ]
+        },
+        {
+          "move_num": 15,
+          "color": "B",
+          "action": 15,
+          "coord": "A4",
+          "sgf": "ab",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 16,
+          "color": "W",
+          "action": 5,
+          "coord": "A2",
+          "sgf": "ad",
+          "winrate_black": 0.8526,
+          "top_moves": [
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 79,
+              "prob": 0.622
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 7,
+              "prob": 0.0551
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 6,
+              "prob": 0.0472
+            }
+          ]
+        },
+        {
+          "move_num": 17,
+          "color": "B",
+          "action": 0,
+          "coord": "A1",
+          "sgf": "ae",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 18,
+          "color": "W",
+          "action": 1,
+          "coord": "B1",
+          "sgf": "be",
+          "winrate_black": 0.915,
+          "top_moves": [
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 23,
+              "prob": 0.1811
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 22,
+              "prob": 0.1732
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 12,
+              "prob": 0.0945
+            }
+          ]
+        },
+        {
+          "move_num": 19,
+          "color": "B",
+          "action": 5,
+          "coord": "A2",
+          "sgf": "ad",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 20,
+          "color": "W",
+          "action": 9,
+          "coord": "E2",
+          "sgf": "ed",
+          "winrate_black": 0.9503,
+          "top_moves": [
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 31,
+              "prob": 0.2441
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 24,
+              "prob": 0.189
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 20,
+              "prob": 0.1575
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 15,
+              "prob": 0.1181
+            }
+          ]
+        },
+        {
+          "move_num": 21,
+          "color": "B",
+          "action": 14,
+          "coord": "E3",
+          "sgf": "ec",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 22,
+          "color": "W",
+          "action": 2,
+          "coord": "C1",
+          "sgf": "ce",
+          "winrate_black": 0.9548,
+          "top_moves": [
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 54,
+              "prob": 0.4186
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 27,
+              "prob": 0.2093
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 21,
+              "prob": 0.1628
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 16,
+              "prob": 0.124
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 7,
+              "prob": 0.0543
+            }
+          ]
+        },
+        {
+          "move_num": 23,
+          "color": "B",
+          "action": 3,
+          "coord": "D1",
+          "sgf": "de",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 24,
+          "color": "W",
+          "action": 20,
+          "coord": "A5",
+          "sgf": "aa",
+          "winrate_black": 0.9905,
+          "top_moves": [
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 37,
+              "prob": 0.2434
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 35,
+              "prob": 0.2303
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 29,
+              "prob": 0.1908
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 28,
+              "prob": 0.1842
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 23,
+              "prob": 0.1513
+            }
+          ]
+        },
+        {
+          "move_num": 25,
+          "color": "B",
+          "action": 24,
+          "coord": "E5",
+          "sgf": "ea",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 26,
+          "color": "W",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.9899,
+          "top_moves": [
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 21,
+              "prob": 0.1419
+            },
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 21,
+              "prob": 0.1419
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 19,
+              "prob": 0.1284
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 18,
+              "prob": 0.1216
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 18,
+              "prob": 0.1216
+            }
+          ]
+        },
+        {
+          "move_num": 27,
+          "color": "B",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 28,
+          "color": "W",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": 0.9927,
+          "top_moves": [
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 36,
+              "prob": 0.2449
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 33,
+              "prob": 0.2245
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 21,
+              "prob": 0.1429
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 20,
+              "prob": 0.1361
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 19,
+              "prob": 0.1293
+            }
+          ]
+        },
+        {
+          "move_num": 29,
+          "color": "B",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 30,
+          "color": "W",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": 0.9983,
+          "top_moves": [
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 150,
+              "prob": 0.3836
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 127,
+              "prob": 0.3248
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 114,
+              "prob": 0.2916
+            }
+          ]
+        },
+        {
+          "move_num": 31,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        }
+      ],
+      "sgf": "(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[GNU Go L1]PW[AlphaZero]RE[B+11.5];B[cc];W[bb];B[cb];W[bc];B[bd];W[dd];B[cd];W[db];B[dc];W[ca];B[eb];W[da];B[ac];W[ba];B[ab];W[ad];B[ae];W[be];B[ad];W[ed];B[ec];W[ce];B[de];W[aa];B[ea];W[bb];B[ba];W[da];B[ca];W[];B[])"
+    },
+    {
+      "board_size": 5,
+      "komi": 2.5,
+      "black_name": "AlphaZero",
+      "white_name": "GNU Go L5",
+      "winner": "B",
+      "result": "B+0.5",
+      "black_score": 8.0,
+      "white_score": 7.5,
+      "num_moves": 17,
+      "final_ownership": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          0
+        ],
+        [
+          -1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          -1,
+          -1,
+          1,
+          -1,
+          0
+        ]
+      ],
+      "moves": [
+        {
+          "move_num": 1,
+          "color": "B",
+          "action": 12,
+          "coord": "C3",
+          "sgf": "cc",
+          "winrate_black": 0.6551,
+          "top_moves": [
+            {
+              "coord": "C3",
+              "action": 12,
+              "visits": 18,
+              "prob": 0.1417
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 16,
+              "prob": 0.126
+            }
+          ]
+        },
+        {
+          "move_num": 2,
+          "color": "W",
+          "action": 17,
+          "coord": "C4",
+          "sgf": "cb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 3,
+          "color": "B",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.6972,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 51,
+              "prob": 0.4016
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 32,
+              "prob": 0.252
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 4,
+          "color": "W",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 5,
+          "color": "B",
+          "action": 6,
+          "coord": "B2",
+          "sgf": "bd",
+          "winrate_black": 0.7385,
+          "top_moves": [
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 35,
+              "prob": 0.2756
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 32,
+              "prob": 0.252
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 31,
+              "prob": 0.2441
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 6,
+          "color": "W",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 7,
+          "color": "B",
+          "action": 10,
+          "coord": "A3",
+          "sgf": "ac",
+          "winrate_black": 0.7532,
+          "top_moves": [
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 48,
+              "prob": 0.378
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 26,
+              "prob": 0.2047
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 17,
+              "prob": 0.1339
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 9,
+              "prob": 0.0709
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 7,
+              "prob": 0.0551
+            }
+          ]
+        },
+        {
+          "move_num": 8,
+          "color": "W",
+          "action": 15,
+          "coord": "A4",
+          "sgf": "ab",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 9,
+          "color": "B",
+          "action": 18,
+          "coord": "D4",
+          "sgf": "db",
+          "winrate_black": 0.8377,
+          "top_moves": [
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 27,
+              "prob": 0.2126
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 25,
+              "prob": 0.1969
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 18,
+              "prob": 0.1417
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 10,
+              "prob": 0.0787
+            }
+          ]
+        },
+        {
+          "move_num": 10,
+          "color": "W",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 11,
+          "color": "B",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": 0.7647,
+          "top_moves": [
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 40,
+              "prob": 0.315
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 17,
+              "prob": 0.1339
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 17,
+              "prob": 0.1339
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 15,
+              "prob": 0.1181
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 9,
+              "prob": 0.0709
+            }
+          ]
+        },
+        {
+          "move_num": 12,
+          "color": "W",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 13,
+          "color": "B",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.6749,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 83,
+              "prob": 0.6535
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 2,
+              "prob": 0.0157
+            }
+          ]
+        },
+        {
+          "move_num": 14,
+          "color": "W",
+          "action": 13,
+          "coord": "D3",
+          "sgf": "dc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 15,
+          "color": "B",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": 0.7919,
+          "top_moves": [
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 76,
+              "prob": 0.5984
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 9,
+              "prob": 0.0709
+            },
+            {
+              "coord": "E1",
+              "action": 4,
+              "visits": 1,
+              "prob": 0.0079
+            }
+          ]
+        },
+        {
+          "move_num": 16,
+          "color": "W",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 17,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": 0.9824,
+          "top_moves": [
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 298,
+              "prob": 0.7012
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 28,
+              "prob": 0.0659
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 28,
+              "prob": 0.0659
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 16,
+              "prob": 0.0376
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 12,
+              "prob": 0.0282
+            }
+          ]
+        }
+      ],
+      "sgf": "(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[AlphaZero]PW[GNU Go L5]RE[B+0.5];B[cc];W[cb];B[bb];W[bc];B[bd];W[ba];B[ac];W[ab];B[db];W[bc];B[ca];W[da];B[bb];W[dc];B[ca];W[];B[])"
+    },
+    {
+      "board_size": 5,
+      "komi": 2.5,
+      "black_name": "GNU Go L5",
+      "white_name": "AlphaZero",
+      "winner": "B",
+      "result": "B+11.5",
+      "black_score": 18.0,
+      "white_score": 6.5,
+      "num_moves": 31,
+      "final_ownership": [
+        [
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        [
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          -1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          1
+        ]
+      ],
+      "moves": [
+        {
+          "move_num": 1,
+          "color": "B",
+          "action": 12,
+          "coord": "C3",
+          "sgf": "cc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 2,
+          "color": "W",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.7009,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 12,
+              "prob": 0.0945
+            }
+          ]
+        },
+        {
+          "move_num": 3,
+          "color": "B",
+          "action": 17,
+          "coord": "C4",
+          "sgf": "cb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 4,
+          "color": "W",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": 0.6991,
+          "top_moves": [
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 39,
+              "prob": 0.3071
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 13,
+              "prob": 0.1024
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 10,
+              "prob": 0.0787
+            }
+          ]
+        },
+        {
+          "move_num": 5,
+          "color": "B",
+          "action": 6,
+          "coord": "B2",
+          "sgf": "bd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 6,
+          "color": "W",
+          "action": 8,
+          "coord": "D2",
+          "sgf": "dd",
+          "winrate_black": 0.7254,
+          "top_moves": [
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 61,
+              "prob": 0.4803
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 28,
+              "prob": 0.2205
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 6,
+              "prob": 0.0472
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 4,
+              "prob": 0.0315
+            }
+          ]
+        },
+        {
+          "move_num": 7,
+          "color": "B",
+          "action": 7,
+          "coord": "C2",
+          "sgf": "cd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 8,
+          "color": "W",
+          "action": 18,
+          "coord": "D4",
+          "sgf": "db",
+          "winrate_black": 0.7801,
+          "top_moves": [
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 43,
+              "prob": 0.3386
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 4,
+              "prob": 0.0315
+            }
+          ]
+        },
+        {
+          "move_num": 9,
+          "color": "B",
+          "action": 13,
+          "coord": "D3",
+          "sgf": "dc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 10,
+          "color": "W",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": 0.8616,
+          "top_moves": [
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 25,
+              "prob": 0.1969
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 17,
+              "prob": 0.1339
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 13,
+              "prob": 0.1024
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 11,
+              "prob": 0.0866
+            }
+          ]
+        },
+        {
+          "move_num": 11,
+          "color": "B",
+          "action": 19,
+          "coord": "E4",
+          "sgf": "eb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 12,
+          "color": "W",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": 0.8762,
+          "top_moves": [
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 47,
+              "prob": 0.3701
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 13,
+          "color": "B",
+          "action": 10,
+          "coord": "A3",
+          "sgf": "ac",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 14,
+          "color": "W",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": 0.8558,
+          "top_moves": [
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 46,
+              "prob": 0.3622
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 15,
+              "prob": 0.1181
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 14,
+              "prob": 0.1102
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 10,
+              "prob": 0.0787
+            }
+          ]
+        },
+        {
+          "move_num": 15,
+          "color": "B",
+          "action": 15,
+          "coord": "A4",
+          "sgf": "ab",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 16,
+          "color": "W",
+          "action": 5,
+          "coord": "A2",
+          "sgf": "ad",
+          "winrate_black": 0.8526,
+          "top_moves": [
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 79,
+              "prob": 0.622
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 7,
+              "prob": 0.0551
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 6,
+              "prob": 0.0472
+            }
+          ]
+        },
+        {
+          "move_num": 17,
+          "color": "B",
+          "action": 0,
+          "coord": "A1",
+          "sgf": "ae",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 18,
+          "color": "W",
+          "action": 1,
+          "coord": "B1",
+          "sgf": "be",
+          "winrate_black": 0.915,
+          "top_moves": [
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 23,
+              "prob": 0.1811
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 22,
+              "prob": 0.1732
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 12,
+              "prob": 0.0945
+            }
+          ]
+        },
+        {
+          "move_num": 19,
+          "color": "B",
+          "action": 5,
+          "coord": "A2",
+          "sgf": "ad",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 20,
+          "color": "W",
+          "action": 9,
+          "coord": "E2",
+          "sgf": "ed",
+          "winrate_black": 0.9503,
+          "top_moves": [
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 31,
+              "prob": 0.2441
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 24,
+              "prob": 0.189
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 20,
+              "prob": 0.1575
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 15,
+              "prob": 0.1181
+            }
+          ]
+        },
+        {
+          "move_num": 21,
+          "color": "B",
+          "action": 14,
+          "coord": "E3",
+          "sgf": "ec",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 22,
+          "color": "W",
+          "action": 2,
+          "coord": "C1",
+          "sgf": "ce",
+          "winrate_black": 0.9548,
+          "top_moves": [
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 54,
+              "prob": 0.4186
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 27,
+              "prob": 0.2093
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 21,
+              "prob": 0.1628
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 16,
+              "prob": 0.124
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 7,
+              "prob": 0.0543
+            }
+          ]
+        },
+        {
+          "move_num": 23,
+          "color": "B",
+          "action": 3,
+          "coord": "D1",
+          "sgf": "de",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 24,
+          "color": "W",
+          "action": 20,
+          "coord": "A5",
+          "sgf": "aa",
+          "winrate_black": 0.9905,
+          "top_moves": [
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 37,
+              "prob": 0.2434
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 35,
+              "prob": 0.2303
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 29,
+              "prob": 0.1908
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 28,
+              "prob": 0.1842
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 23,
+              "prob": 0.1513
+            }
+          ]
+        },
+        {
+          "move_num": 25,
+          "color": "B",
+          "action": 24,
+          "coord": "E5",
+          "sgf": "ea",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 26,
+          "color": "W",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.9899,
+          "top_moves": [
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 21,
+              "prob": 0.1419
+            },
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 21,
+              "prob": 0.1419
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 19,
+              "prob": 0.1284
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 18,
+              "prob": 0.1216
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 18,
+              "prob": 0.1216
+            }
+          ]
+        },
+        {
+          "move_num": 27,
+          "color": "B",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 28,
+          "color": "W",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": 0.9927,
+          "top_moves": [
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 36,
+              "prob": 0.2449
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 33,
+              "prob": 0.2245
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 21,
+              "prob": 0.1429
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 20,
+              "prob": 0.1361
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 19,
+              "prob": 0.1293
+            }
+          ]
+        },
+        {
+          "move_num": 29,
+          "color": "B",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 30,
+          "color": "W",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": 0.9983,
+          "top_moves": [
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 150,
+              "prob": 0.3836
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 127,
+              "prob": 0.3248
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 114,
+              "prob": 0.2916
+            }
+          ]
+        },
+        {
+          "move_num": 31,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        }
+      ],
+      "sgf": "(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[GNU Go L5]PW[AlphaZero]RE[B+11.5];B[cc];W[bb];B[cb];W[bc];B[bd];W[dd];B[cd];W[db];B[dc];W[ca];B[eb];W[da];B[ac];W[ba];B[ab];W[ad];B[ae];W[be];B[ad];W[ed];B[ec];W[ce];B[de];W[aa];B[ea];W[bb];B[ba];W[da];B[ca];W[];B[])"
+    },
+    {
+      "board_size": 5,
+      "komi": 2.5,
+      "black_name": "AlphaZero",
+      "white_name": "GNU Go L10",
+      "winner": "B",
+      "result": "B+2.5",
+      "black_score": 9.0,
+      "white_score": 6.5,
+      "num_moves": 15,
+      "final_ownership": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          -1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          -1,
+          1,
+          -1,
+          0
+        ]
+      ],
+      "moves": [
+        {
+          "move_num": 1,
+          "color": "B",
+          "action": 12,
+          "coord": "C3",
+          "sgf": "cc",
+          "winrate_black": 0.6551,
+          "top_moves": [
+            {
+              "coord": "C3",
+              "action": 12,
+              "visits": 18,
+              "prob": 0.1417
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 16,
+              "prob": 0.126
+            }
+          ]
+        },
+        {
+          "move_num": 2,
+          "color": "W",
+          "action": 17,
+          "coord": "C4",
+          "sgf": "cb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 3,
+          "color": "B",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.6972,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 51,
+              "prob": 0.4016
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 32,
+              "prob": 0.252
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 4,
+          "color": "W",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 5,
+          "color": "B",
+          "action": 6,
+          "coord": "B2",
+          "sgf": "bd",
+          "winrate_black": 0.7385,
+          "top_moves": [
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 35,
+              "prob": 0.2756
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 32,
+              "prob": 0.252
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 31,
+              "prob": 0.2441
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 6,
+          "color": "W",
+          "action": 13,
+          "coord": "D3",
+          "sgf": "dc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 7,
+          "color": "B",
+          "action": 7,
+          "coord": "C2",
+          "sgf": "cd",
+          "winrate_black": 0.6591,
+          "top_moves": [
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 93,
+              "prob": 0.7323
+            },
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 3,
+              "prob": 0.0236
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 3,
+              "prob": 0.0236
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 1,
+              "prob": 0.0079
+            }
+          ]
+        },
+        {
+          "move_num": 8,
+          "color": "W",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 9,
+          "color": "B",
+          "action": 10,
+          "coord": "A3",
+          "sgf": "ac",
+          "winrate_black": 0.7627,
+          "top_moves": [
+            {
+              "coord": "A3",
+              "action": 10,
+              "visits": 47,
+              "prob": 0.3701
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 37,
+              "prob": 0.2913
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 20,
+              "prob": 0.1575
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 1,
+              "prob": 0.0079
+            }
+          ]
+        },
+        {
+          "move_num": 10,
+          "color": "W",
+          "action": 8,
+          "coord": "D2",
+          "sgf": "dd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 11,
+          "color": "B",
+          "action": 18,
+          "coord": "D4",
+          "sgf": "db",
+          "winrate_black": 0.7823,
+          "top_moves": [
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 93,
+              "prob": 0.7323
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 3,
+              "prob": 0.0236
+            }
+          ]
+        },
+        {
+          "move_num": 12,
+          "color": "W",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 13,
+          "color": "B",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": 0.8221,
+          "top_moves": [
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 78,
+              "prob": 0.6142
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 34,
+              "prob": 0.2677
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 2,
+              "prob": 0.0157
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 2,
+              "prob": 0.0157
+            },
+            {
+              "coord": "E1",
+              "action": 4,
+              "visits": 1,
+              "prob": 0.0079
+            }
+          ]
+        },
+        {
+          "move_num": 14,
+          "color": "W",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 15,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": 0.9781,
+          "top_moves": [
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 242,
+              "prob": 0.6558
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 25,
+              "prob": 0.0678
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 24,
+              "prob": 0.065
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 24,
+              "prob": 0.065
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 23,
+              "prob": 0.0623
+            }
+          ]
+        }
+      ],
+      "sgf": "(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[AlphaZero]PW[GNU Go L10]RE[B+2.5];B[cc];W[cb];B[bb];W[bc];B[bd];W[dc];B[cd];W[ba];B[ac];W[dd];B[db];W[da];B[ca];W[];B[])"
+    },
+    {
+      "board_size": 5,
+      "komi": 2.5,
+      "black_name": "GNU Go L10",
+      "white_name": "AlphaZero",
+      "winner": "B",
+      "result": "B+0.5",
+      "black_score": 14.0,
+      "white_score": 13.5,
+      "num_moves": 26,
+      "final_ownership": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          -1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      ],
+      "moves": [
+        {
+          "move_num": 1,
+          "color": "B",
+          "action": 12,
+          "coord": "C3",
+          "sgf": "cc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 2,
+          "color": "W",
+          "action": 16,
+          "coord": "B4",
+          "sgf": "bb",
+          "winrate_black": 0.7009,
+          "top_moves": [
+            {
+              "coord": "B4",
+              "action": 16,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "C4",
+              "action": 17,
+              "visits": 12,
+              "prob": 0.0945
+            }
+          ]
+        },
+        {
+          "move_num": 3,
+          "color": "B",
+          "action": 17,
+          "coord": "C4",
+          "sgf": "cb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 4,
+          "color": "W",
+          "action": 11,
+          "coord": "B3",
+          "sgf": "bc",
+          "winrate_black": 0.6991,
+          "top_moves": [
+            {
+              "coord": "B3",
+              "action": 11,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "B2",
+              "action": 6,
+              "visits": 39,
+              "prob": 0.3071
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 13,
+              "prob": 0.1024
+            },
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 11,
+              "prob": 0.0866
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 10,
+              "prob": 0.0787
+            }
+          ]
+        },
+        {
+          "move_num": 5,
+          "color": "B",
+          "action": 6,
+          "coord": "B2",
+          "sgf": "bd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 6,
+          "color": "W",
+          "action": 8,
+          "coord": "D2",
+          "sgf": "dd",
+          "winrate_black": 0.7254,
+          "top_moves": [
+            {
+              "coord": "D2",
+              "action": 8,
+              "visits": 61,
+              "prob": 0.4803
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 28,
+              "prob": 0.2205
+            },
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 19,
+              "prob": 0.1496
+            },
+            {
+              "coord": "C2",
+              "action": 7,
+              "visits": 6,
+              "prob": 0.0472
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 4,
+              "prob": 0.0315
+            }
+          ]
+        },
+        {
+          "move_num": 7,
+          "color": "B",
+          "action": 7,
+          "coord": "C2",
+          "sgf": "cd",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 8,
+          "color": "W",
+          "action": 18,
+          "coord": "D4",
+          "sgf": "db",
+          "winrate_black": 0.7801,
+          "top_moves": [
+            {
+              "coord": "D4",
+              "action": 18,
+              "visits": 43,
+              "prob": 0.3386
+            },
+            {
+              "coord": "D3",
+              "action": 13,
+              "visits": 42,
+              "prob": 0.3307
+            },
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 4,
+              "prob": 0.0315
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 4,
+              "prob": 0.0315
+            }
+          ]
+        },
+        {
+          "move_num": 9,
+          "color": "B",
+          "action": 13,
+          "coord": "D3",
+          "sgf": "dc",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 10,
+          "color": "W",
+          "action": 22,
+          "coord": "C5",
+          "sgf": "ca",
+          "winrate_black": 0.8616,
+          "top_moves": [
+            {
+              "coord": "C5",
+              "action": 22,
+              "visits": 25,
+              "prob": 0.1969
+            },
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 17,
+              "prob": 0.1339
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 13,
+              "prob": 0.1024
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 11,
+              "prob": 0.0866
+            }
+          ]
+        },
+        {
+          "move_num": 11,
+          "color": "B",
+          "action": 19,
+          "coord": "E4",
+          "sgf": "eb",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 12,
+          "color": "W",
+          "action": 23,
+          "coord": "D5",
+          "sgf": "da",
+          "winrate_black": 0.8762,
+          "top_moves": [
+            {
+              "coord": "D5",
+              "action": 23,
+              "visits": 47,
+              "prob": 0.3701
+            },
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 16,
+              "prob": 0.126
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "A2",
+              "action": 5,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 13,
+          "color": "B",
+          "action": 5,
+          "coord": "A2",
+          "sgf": "ad",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 14,
+          "color": "W",
+          "action": 21,
+          "coord": "B5",
+          "sgf": "ba",
+          "winrate_black": 0.8468,
+          "top_moves": [
+            {
+              "coord": "B5",
+              "action": 21,
+              "visits": 41,
+              "prob": 0.3228
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 25,
+              "prob": 0.1969
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 10,
+              "prob": 0.0787
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 8,
+              "prob": 0.063
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 8,
+              "prob": 0.063
+            }
+          ]
+        },
+        {
+          "move_num": 15,
+          "color": "B",
+          "action": 10,
+          "coord": "A3",
+          "sgf": "ac",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 16,
+          "color": "W",
+          "action": 4,
+          "coord": "E1",
+          "sgf": "ee",
+          "winrate_black": 0.8387,
+          "top_moves": [
+            {
+              "coord": "E1",
+              "action": 4,
+              "visits": 30,
+              "prob": 0.2362
+            },
+            {
+              "coord": "E2",
+              "action": 9,
+              "visits": 23,
+              "prob": 0.1811
+            },
+            {
+              "coord": "D1",
+              "action": 3,
+              "visits": 21,
+              "prob": 0.1654
+            },
+            {
+              "coord": "C1",
+              "action": 2,
+              "visits": 13,
+              "prob": 0.1024
+            },
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 12,
+              "prob": 0.0945
+            }
+          ]
+        },
+        {
+          "move_num": 17,
+          "color": "B",
+          "action": 2,
+          "coord": "C1",
+          "sgf": "ce",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 18,
+          "color": "W",
+          "action": 14,
+          "coord": "E3",
+          "sgf": "ec",
+          "winrate_black": 0.9144,
+          "top_moves": [
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 26,
+              "prob": 0.2047
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 24,
+              "prob": 0.189
+            },
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 18,
+              "prob": 0.1417
+            },
+            {
+              "coord": "A1",
+              "action": 0,
+              "visits": 12,
+              "prob": 0.0945
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 12,
+              "prob": 0.0945
+            }
+          ]
+        },
+        {
+          "move_num": 19,
+          "color": "B",
+          "action": 3,
+          "coord": "D1",
+          "sgf": "de",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 20,
+          "color": "W",
+          "action": 15,
+          "coord": "A4",
+          "sgf": "ab",
+          "winrate_black": 0.9511,
+          "top_moves": [
+            {
+              "coord": "A4",
+              "action": 15,
+              "visits": 52,
+              "prob": 0.3969
+            },
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 46,
+              "prob": 0.3511
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 11,
+              "prob": 0.084
+            },
+            {
+              "coord": "A1",
+              "action": 0,
+              "visits": 9,
+              "prob": 0.0687
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 7,
+              "prob": 0.0534
+            }
+          ]
+        },
+        {
+          "move_num": 21,
+          "color": "B",
+          "action": 9,
+          "coord": "E2",
+          "sgf": "ed",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 22,
+          "color": "W",
+          "action": 24,
+          "coord": "E5",
+          "sgf": "ea",
+          "winrate_black": 0.9791,
+          "top_moves": [
+            {
+              "coord": "E5",
+              "action": 24,
+              "visits": 44,
+              "prob": 0.3099
+            },
+            {
+              "coord": "A1",
+              "action": 0,
+              "visits": 32,
+              "prob": 0.2254
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 28,
+              "prob": 0.1972
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 28,
+              "prob": 0.1972
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 10,
+              "prob": 0.0704
+            }
+          ]
+        },
+        {
+          "move_num": 23,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 24,
+          "color": "W",
+          "action": 14,
+          "coord": "E3",
+          "sgf": "ec",
+          "winrate_black": 0.9859,
+          "top_moves": [
+            {
+              "coord": "E3",
+              "action": 14,
+              "visits": 85,
+              "prob": 0.506
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 30,
+              "prob": 0.1786
+            },
+            {
+              "coord": "A1",
+              "action": 0,
+              "visits": 27,
+              "prob": 0.1607
+            },
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 26,
+              "prob": 0.1548
+            }
+          ]
+        },
+        {
+          "move_num": 25,
+          "color": "B",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": null,
+          "top_moves": []
+        },
+        {
+          "move_num": 26,
+          "color": "W",
+          "action": 25,
+          "coord": "pass",
+          "sgf": "",
+          "winrate_black": 0.9902,
+          "top_moves": [
+            {
+              "coord": "pass",
+              "action": 25,
+              "visits": 55,
+              "prob": 0.25
+            },
+            {
+              "coord": "A1",
+              "action": 0,
+              "visits": 50,
+              "prob": 0.2273
+            },
+            {
+              "coord": "B1",
+              "action": 1,
+              "visits": 50,
+              "prob": 0.2273
+            },
+            {
+              "coord": "E4",
+              "action": 19,
+              "visits": 47,
+              "prob": 0.2136
+            },
+            {
+              "coord": "A5",
+              "action": 20,
+              "visits": 18,
+              "prob": 0.0818
+            }
+          ]
+        }
+      ],
+      "sgf": "(;GM[1]FF[4]SZ[5]KM[2.5]RU[Chinese]PB[GNU Go L10]PW[AlphaZero]RE[B+0.5];B[cc];W[bb];B[cb];W[bc];B[bd];W[dd];B[cd];W[db];B[dc];W[ca];B[eb];W[da];B[ad];W[ba];B[ac];W[ee];B[ce];W[ec];B[de];W[ab];B[ed];W[ea];B[];W[ec];B[];W[])"
+    }
+  ]
+}
