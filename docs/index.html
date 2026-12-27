@@ -255,7 +255,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold">Layer 2: AlphaZeroNet &amp; KataGo Global Pooling</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Defined in <code class="font-mono text-[var(--code-foreground)]">azgo/model.py</code>. Toggle preset and board size to inspect live tensor shapes and real measured CPU throughput.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Defined in <code class="font-mono text-[var(--code-foreground)]">azgo/model.py</code>. <b>Click any box</b> in the diagram below to inspect its layers, MCTS vs training role, and how its training label is generated.</p>
         </div>
         <div class="flex flex-wrap gap-2 text-xs">
           <select id="nn-preset" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold">
@@ -274,6 +274,10 @@
       <div class="w-full overflow-x-auto">
         <svg id="nn-svg" viewBox="0 0 900 265" class="w-full min-w-[720px] h-auto"></svg>
       </div>
+
+      <div id="nn-node-pills" class="flex gap-1.5 overflow-x-auto pb-1 whitespace-nowrap"></div>
+
+      <div id="nn-detail-panel" class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-3"></div>
 
       <div id="nn-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
     </div>
@@ -313,7 +317,55 @@
           </div>
         </div>
         <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-xs text-[var(--muted-foreground)]">
-          <b>Sample-efficiency win:</b> Classic AlphaZero only gets <b>1 bit</b> of outcome feedback per game (`+1` or `-1`). KataGo's ownership head gives <b>49 labels per position on 7×7</b> (which exact intersections end up Black or White), dramatically accelerating credit assignment on CPU!
+          <b>Sample-efficiency win:</b> Classic AlphaZero only gets <b>1 bit</b> of outcome feedback per game (<code class="font-mono">+1</code> or <code class="font-mono">-1</code>). KataGo's ownership head gives <b>49 labels per position on 7×7</b> (which exact intersections end up Black or White), dramatically accelerating credit assignment on CPU!
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Stage Self-Play Label Generation Timeline -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div>
+        <h3 class="text-sm font-bold">How Self-Play Manufactures All 4 Training Labels (Zero Human Games)</h3>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Policy comes from <b>MCTS lookahead</b> during the game; Value, Ownership, and Score come retroactively from <b>exact Tromp-Taylor scoring</b> once the game ends.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm" style="color:var(--chart-1)">Stage A · During Game</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] font-mono">commit_move</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]"><code class="font-mono text-[var(--code-foreground)]">cpp/mcts.hpp</code> flips a coin (<code class="font-mono">p_full = 0.25</code>) on each move:</p>
+          <ul class="space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+            <li><b>75% fast cap (32 sims):</b> advance the game cheaply and discard the position.</li>
+            <li><b>25% full cap (160 sims + noise):</b> save <code class="font-mono">PendingSample(features, π, player_color)</code>.</li>
+            <li><b>Policy π is stamped now</b> from MCTS root visits after KataGo <b>policy target pruning</b> strips forced visits &amp; 1-visit outliers.</li>
+            <li>Outcome labels (<code class="font-mono">z, own, score</code>) stay blank until the game finishes.</li>
+          </ul>
+        </div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm" style="color:var(--chart-2)">Stage B · Game Over</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] font-mono">finalize_game</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]">After 2 consecutive passes (or <code class="font-mono">max_moves</code>), C++ runs exact Tromp-Taylor area scoring (<code class="font-mono">compute_score_and_ownership</code>):</p>
+          <ul class="space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+            <li>Computes <code class="font-mono">winner</code>, <code class="font-mono">own_black[N×N]</code> (<code class="font-mono">+1</code> B, <code class="font-mono">-1</code> W, <code class="font-mono">0</code> dame), and <code class="font-mono">b_score - w_score</code>.</li>
+            <li>Walks back over every saved full-cap turn <code class="font-mono">ps</code> and flips signs to <code class="font-mono">ps.player_color</code>:</li>
+            <li><code class="font-mono">value = ±1</code> (<code class="font-mono">0</code> draw) · <code class="font-mono">ownership = ±own_black</code> · <code class="font-mono">score = ±margin / N²</code>.</li>
+          </ul>
+        </div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm" style="color:var(--chart-5)">Stage C · Mini-Batch</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] font-mono">sample_batch</span>
+          </div>
+          <p class="text-[var(--muted-foreground)]"><code class="font-mono text-[var(--code-foreground)]">azgo/replay_buffer.py</code> &amp; <code class="font-mono text-[var(--code-foreground)]">azgo/train.py</code> prepare each gradient step:</p>
+          <ul class="space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+            <li>Each sample picks 1 of 8 random <b>D4 symmetries</b> (rotations/flips).</li>
+            <li>Applied identically to <code class="font-mono">features</code>, the <code class="font-mono">N²</code> board part of <code class="font-mono">policy</code> (<code class="font-mono">PASS</code> stays fixed), and <code class="font-mono">ownership</code>.</li>
+            <li>Scalar <code class="font-mono">value</code> and <code class="font-mono">score</code> are invariant under D4.</li>
+            <li>AdamW backpropagates all 4 losses together into the shared residual trunk.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -887,7 +939,152 @@ document.getElementById("pl-pass").onclick = () => {
 };
 
 // ========= TAB 2: NEURAL NET & GLOBAL POOLING =========
-let nnAnimStep = 0, nnAnimTimer = null, showGPool = true;
+let nnAnimStep = -1, nnAnimTimer = null, showGPool = true, nnSelected = 3;
+
+function getNNNodeDetails(n, blocks, ch) {
+  const area = n * n;
+  const polC = Math.max(16, Math.floor(ch / 2));
+  return [
+    {
+      pill: "Input",
+      title: `Input Tensor — (B, 17, ${n}, ${n})`,
+      badge: "to_play perspective",
+      role: "Feature Encoding (C++ → PyTorch)",
+      mcts: "Extracted at every leaf node via GoBoard::extract_features.",
+      training: "Stored for full-cap turns only (25% of moves).",
+      arch: `17 binary float32 planes: 0=self stones, 1=opp stones, 2=empty, 3–5=self groups (1/2/3+ libs), 6–8=opp groups (1/2/3+ libs), 9=simple ko, 10–13=last 4 on-board moves, 14=prev was PASS, 15=to_play is Black, 16=legal on-board mask.`,
+      label: `Not a target label — this is the input! Because plane 0 is always "my" stones and plane 15 encodes color, every output head predicts from the current player's perspective (+1 always means good for to_play). On CPU, channels_last (NHWC) memory layout speeds up AVX2 convs by +17–26%.`,
+      d4: "All 17 spatial planes rotate/flip identically under a random D4 symmetry (0..7) during mini-batch sampling.",
+      src: "cpp/go_board.hpp::extract_features"
+    },
+    {
+      pill: "Stem Conv",
+      title: `Stem Conv — 3×3 → ${ch} channels`,
+      badge: "Feature Lifter",
+      role: `Spatial Shape Preserved: (B, 17, ${n}, ${n}) → (B, ${ch}, ${n}, ${n})`,
+      mcts: "Runs on every leaf evaluation inside the batched forward pass.",
+      training: "Updated by combined gradients from all 4 heads.",
+      arch: `Conv2d(17, ${ch}, kernel_size=3, padding=1, bias=False) → BatchNorm2d(${ch}) → ReLU. Lifts the 17 binary tactical planes into ${ch} learned spatial feature maps covering immediate 3×3 neighborhoods (captures, connections, cuts, eyes).`,
+      label: "Hidden representation (no direct label). Gradients flow back through the residual tower from Policy, Value, Ownership, and Score simultaneously.",
+      d4: "Uses translation-equivariant 3×3 convolutions, preserving the board grid coordinates.",
+      src: "azgo/model.py:79-80"
+    },
+    {
+      pill: `${blocks}× ResBlock`,
+      title: `Residual Tower — ${blocks}× ResBlock (${ch} ch)`,
+      badge: "Shared Trunk",
+      role: `Output: (B, ${ch}, ${n}, ${n}) + KataGo Global Pool`,
+      mcts: "Single shared representation feeds Policy & Value heads during search.",
+      training: "Receives dense supervision from Ownership & Score aux heads!",
+      arch: `Each ResBlock runs: 3×3 Conv(${ch}) → BN → ReLU → [GlobalPoolBias on odd blocks] → 3×3 Conv(${ch}) → BN → skip add + ReLU. Even blocks see local tactics; odd blocks inject [mean, max] global context so every cell sees the whole board.`,
+      label: "No direct label — this shared trunk is why KataGo's auxiliary heads help so much! Even though MCTS never reads Ownership or Score, backpropagating them teaches the trunk life-and-death, territory boundaries, and point counting much faster.",
+      d4: "Global pooling ([mean, max]) is naturally symmetric under all 8 rotations and reflections.",
+      src: "azgo/model.py:39-55, 83-88"
+    },
+    {
+      pill: "Policy + Pass",
+      title: `Policy Head — (B, ${area + 1}) Logits`,
+      badge: "MCTS Prior + Loss w=1.0",
+      role: `Unbounded logits: ${area} board intersections + 1 PASS logit`,
+      mcts: "YES — MCTSTree::expand_node applies masked softmax ONLY over legal moves to set child prior P(s, a). Illegal moves get 0 (never masked inside the NN).",
+      training: "Soft Cross-Entropy loss: −Σ π_a log p_a (weight 1.0).",
+      arch: `1×1 Conv(${ch}→${polC}) → BN → ReLU → 1×1 Conv(${polC}→1) flattened to (B, ${area}) board logits. Separately, pass_fc: Linear(${polC * 2}, 1) reads global [mean, max] pool for the PASS logit — deciding to pass is a whole-board question ("is all territory settled?").`,
+      label: "Stage A (during the game, commit_move): built right after a 160-sim full-cap search from the MCTS root visit distribution N(s, a) — NOT from raw prior P. KataGo policy target pruning subtracts forced exploratory visits and drops 1-visit outliers to 0 before normalizing π.",
+      d4: `The ${area} board logits rotate/flip with the board; the PASS logit (index ${area}) stays fixed.`,
+      src: "azgo/model.py:91-95, 139-143 · cpp/mcts.hpp::get_policy_target"
+    },
+    {
+      pill: "Value (tanh)",
+      title: `Value Head — (B,) ∈ [-1, +1]`,
+      badge: "MCTS Leaf Eval + Loss w=1.5",
+      role: "Scalar expected game outcome (+1 win, 0 draw, −1 loss for to_play)",
+      mcts: "YES — replaces random rollouts by evaluating unexpanded leaves directly. Value flips sign (v → −v) at every edge during backup so parent always maximizes Q + U.",
+      training: "Mean Squared Error loss: (v − z)² (weight 1.5).",
+      arch: `1×1 Conv(${ch}→${polC}) → BN → ReLU → global [mean, max] pool (${polC * 2}) → Linear(${polC * 2}→${ch}) → ReLU → Linear(${ch}→1) → tanh.`,
+      label: "Stage B (after game over, finalize_game): unknown while playing! Once 2 passes (or max_moves) end the game, exact Tromp-Taylor area scoring finds winner, then stamps z = +1.0 if winner == ps.player_color, −1.0 if opponent won (0.0 on draw) onto every saved full-cap turn.",
+      d4: "Scalar value is invariant under all 8 D4 rotations and reflections.",
+      src: "azgo/model.py:98-102, 146-149 · cpp/mcts.hpp::finalize_game"
+    },
+    {
+      pill: "Ownership",
+      title: `Ownership Head — (B, ${n}, ${n}) ∈ [-1, +1]`,
+      badge: "KataGo Aux + Loss w=1.5",
+      role: `Predicts final owner of every intersection (+1 mine, −1 opp, 0 dame)`,
+      mcts: "NO — zero search overhead (only displayed in CLI --show-ownership & replay UI).",
+      training: `MSE loss averaged over all ${area} intersections (weight 1.5). Gives ${area}× more spatial supervision per position than the 1-bit Value label!`,
+      arch: `1×1 Conv(${ch}→${polC}) → BN → ReLU → 1×1 Conv(${polC}→1) → tanh → squeeze to (B, ${n}, ${n}).`,
+      label: "Stage B (after game over, finalize_game): exact Tromp-Taylor scoring produces own_black[N×N] (+1 Black, −1 White, 0 neutral dame). For each saved turn, it is sign-flipped (× −1) when White was to move so +1 always means mine. Early alive corners still get +1 even after a late blunder!",
+      d4: `The ${n}×${n} ownership map rotates/flips identically with the input features and board policy.`,
+      src: "azgo/model.py:106-109, 153-154 · cpp/go_board.hpp::compute_score_and_ownership"
+    },
+    {
+      pill: "Score Margin",
+      title: `Score Head — (B,) Normalized Margin`,
+      badge: "KataGo Aux + Loss w=0.5",
+      role: `Unbounded linear prediction of (my_score − opp_score) / ${area}`,
+      mcts: "NO — auxiliary training signal only (shown as est_score in azgo/play.py).",
+      training: "SmoothL1 loss (weight 0.5) — teaches whether a position wins by 0.5 pt or 20 pts, stabilizing early training.",
+      arch: `Shares the value head's global-pooled hidden vector v_hidden (${ch} dims) → score_fc: Linear(${ch}, 1) (no tanh so scores stay unbounded).`,
+      label: `Stage B (after game over, finalize_game): (black_score − white_score) × (+1 if Black else −1) / ${area}, stamped retroactively onto every saved full-cap turn. Dividing by N² keeps targets near [-1, +1] across 5×5, 7×7, and 9×9.`,
+      d4: "Scalar score margin is invariant under all 8 D4 rotations and reflections.",
+      src: "azgo/model.py:103, 150 · cpp/mcts.hpp::finalize_game"
+    }
+  ];
+}
+
+function renderNetworkDetail(n, blocks, ch, nodes) {
+  const details = getNNNodeDetails(n, blocks, ch);
+  const pills = document.getElementById("nn-node-pills");
+  pills.innerHTML = details.map((d, i) => {
+    const active = i === nnSelected;
+    return `<button data-nn-pill="${i}" class="px-2.5 py-1 rounded-lg text-xs border cursor-pointer shrink-0 ${active ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold" : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"}">${d.pill}</button>`;
+  }).join("");
+  pills.querySelectorAll("[data-nn-pill]").forEach(b => b.addEventListener("click", () => {
+    nnSelected = Number(b.dataset.nnPill);
+    renderNetworkTab();
+  }));
+
+  const d = details[nnSelected];
+  const color = nodes[nnSelected].c;
+  const panel = document.getElementById("nn-detail-panel");
+  panel.style.borderColor = color;
+  panel.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div>
+        <div class="text-sm font-bold" style="color:${color}">${d.title}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${d.role}</div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap text-xs">
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] font-semibold">${d.badge}</span>
+        <code class="font-mono text-[var(--code-foreground)]">${d.src}</code>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+      <div class="space-y-2">
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="font-semibold mb-1">PyTorch Architecture</div>
+          <div class="text-[var(--muted-foreground)]">${d.arch}</div>
+        </div>
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="font-semibold mb-1">Used in MCTS? · Used in Training?</div>
+          <div class="text-[var(--muted-foreground)]"><b>MCTS:</b> ${d.mcts}</div>
+          <div class="text-[var(--muted-foreground)] mt-1"><b>Training:</b> ${d.training}</div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="font-semibold mb-1">How Its Training Label Is Generated</div>
+          <div class="text-[var(--muted-foreground)]">${d.label}</div>
+        </div>
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3">
+          <div class="font-semibold mb-1">D4 Symmetry Behavior</div>
+          <div class="text-[var(--muted-foreground)]">${d.d4}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderNetworkTab() {
   const preset = document.getElementById("nn-preset").value;
   const n = Number(document.getElementById("nn-size").value);
@@ -913,17 +1110,30 @@ function renderNetworkTab() {
   ];
   let out = edges.map(([x1,y1,x2,y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted-foreground)" stroke-width="2" class="flow-line"/>`).join("");
   nodes.forEach((nd, i) => {
-    const hi = i === nnAnimStep || (nnAnimStep === 3 && i >= 3);
-    out += `<rect x="${nd.x-nd.w/2}" y="${nd.y-nd.h/2}" width="${nd.w}" height="${nd.h}" rx="10"
-      fill="var(--background)" stroke="${hi ? nd.c : "var(--border)"}" stroke-width="${hi ? 3 : 1.5}"/>
+    const isAnim = i === nnAnimStep || (nnAnimStep === 3 && i >= 3);
+    const isSel = i === nnSelected;
+    const hi = isAnim || isSel;
+    out += `<g class="cursor-pointer" data-nn-i="${i}">
+      ${isSel ? `<rect x="${nd.x-nd.w/2-5}" y="${nd.y-nd.h/2-5}" width="${nd.w+10}" height="${nd.h+10}" rx="13" fill="none" stroke="${nd.c}" stroke-width="2" class="pulse-node"/>` : ""}
+      <rect x="${nd.x-nd.w/2}" y="${nd.y-nd.h/2}" width="${nd.w}" height="${nd.h}" rx="10"
+        fill="var(--background)" stroke="${hi ? nd.c : "var(--border)"}" stroke-width="${isSel ? 3 : (isAnim ? 2.5 : 1.5)}"/>
+      ${isSel ? `<rect x="${nd.x-nd.w/2}" y="${nd.y-nd.h/2}" width="${nd.w}" height="${nd.h}" rx="10" fill="${nd.c}" opacity="0.12" pointer-events="none"/>` : ""}
       <text x="${nd.x}" y="${nd.y-4}" fill="var(--foreground)" font-size="13" font-weight="700" text-anchor="middle">${nd.t}</text>
-      <text x="${nd.x}" y="${nd.y+15}" fill="var(--muted-foreground)" font-size="12" font-family="monospace" text-anchor="middle">${nd.s}</text>`;
+      <text x="${nd.x}" y="${nd.y+15}" fill="var(--muted-foreground)" font-size="12" font-family="monospace" text-anchor="middle">${nd.s}</text>
+    </g>`;
   });
   out += `<text x="832" y="54" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ MCTS π</text>
           <text x="832" y="116" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ Q backup</text>
           <text x="832" y="174" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ Aux loss</text>
           <text x="832" y="232" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">→ Aux loss</text>`;
-  document.getElementById("nn-svg").innerHTML = out;
+  const svg = document.getElementById("nn-svg");
+  svg.innerHTML = out;
+  svg.querySelectorAll("[data-nn-i]").forEach(g => g.addEventListener("click", () => {
+    nnSelected = Number(g.dataset.nnI);
+    renderNetworkTab();
+  }));
+
+  renderNetworkDetail(n, blocks, ch, nodes);
 
   document.getElementById("nn-stats").innerHTML = [
     ["Parameters", params],
