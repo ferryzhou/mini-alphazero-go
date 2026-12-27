@@ -3,6 +3,7 @@
 A fast, configurable-board-size (`5×5`, `7×7`, `9×9`, up to `19×19`) **AlphaZero Go** implementation enhanced with **KataGo sample-efficiency accelerators**, built to push playing strength as far as possible on limited CPU resources (4 Intel Xeon vCPUs, no GPU).
 
 - **Interactive System Explorer (Live Demo):** https://ferryzhou.github.io/mini-alphazero-go/
+- **Concrete End-to-End Examples:** https://ferryzhou.github.io/mini-alphazero-go/examples.html
 - **Full Benchmark & Game Replay Report:** https://ferryzhou.github.io/mini-alphazero-go/report.html
 
 ## Architecture Overview
