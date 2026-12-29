@@ -22,6 +22,71 @@ function formatFinalResult(board, resignedBy) {
   return `${winner === BLACK ? "B" : "W"}+${diffStr}`;
 }
 
+function formatPoints(v) {
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+
+function buildResultInfo(board, resignedBy, blackName, whiteName) {
+  const score = board.computeScoreAndOwnership();
+  const shortCode = formatFinalResult(board, resignedBy);
+  let winner = 0;
+  let loser = 0;
+  let reason = "draw";
+  let margin = 0;
+
+  if (resignedBy === BLACK) {
+    winner = WHITE;
+    loser = BLACK;
+    reason = "resign";
+  } else if (resignedBy === WHITE) {
+    winner = BLACK;
+    loser = WHITE;
+    reason = "resign";
+  } else {
+    winner = score.winner;
+    loser = winner === BLACK ? WHITE : winner === WHITE ? BLACK : 0;
+    reason = winner === 0 ? "draw" : "score";
+    margin = Math.abs(score.blackScore - score.whiteScore);
+  }
+
+  const winnerColorName = winner === BLACK ? "Black" : winner === WHITE ? "White" : null;
+  const loserColorName = loser === BLACK ? "Black" : loser === WHITE ? "White" : null;
+  const winnerName = winner === BLACK ? blackName : winner === WHITE ? whiteName : null;
+  const loserName = loser === BLACK ? blackName : loser === WHITE ? whiteName : null;
+
+  let headline;
+  let summary;
+  if (reason === "resign") {
+    headline = `${winnerColorName} Wins by Resignation`;
+    summary = `${winnerColorName} (${winnerName}) won after ${loserColorName} (${loserName}) resigned`;
+  } else if (reason === "score") {
+    headline = `${winnerColorName} Wins by ${formatPoints(margin)} pts`;
+    summary = `${winnerColorName} (${winnerName}) defeated ${loserColorName} (${loserName}) — ${score.blackScore.toFixed(1)} to ${score.whiteScore.toFixed(1)}`;
+  } else {
+    headline = "Draw (Jigo)";
+    summary = `Black (${blackName}) tied White (${whiteName}) — ${score.blackScore.toFixed(1)} to ${score.whiteScore.toFixed(1)}`;
+  }
+
+  return {
+    winner,
+    loser,
+    reason,
+    margin,
+    shortCode,
+    blackScore: score.blackScore,
+    whiteScore: score.whiteScore,
+    komi: board.komi,
+    blackName,
+    whiteName,
+    winnerColorName,
+    loserColorName,
+    winnerName,
+    loserName,
+    headline,
+    summary,
+  };
+}
+
 export class GameController extends EventTarget {
   constructor(registry) {
     super();
@@ -38,6 +103,7 @@ export class GameController extends EventTarget {
     this.status = "idle"; // idle | playing | paused | thinking | gameover
     this.resignedBy = null;
     this.lastResultText = "";
+    this.resultInfo = null;
     this.lastThinking = null;
     this.lastError = null;
     this.activeAbort = null;
@@ -53,6 +119,31 @@ export class GameController extends EventTarget {
   _isHumanColor(color) {
     const desc = this.registry.get(this.playerSpecs[color]?.id);
     return Boolean(desc && desc.isHuman);
+  }
+
+  _playerDisplayName(color) {
+    const desc = this.registry.get(this.playerSpecs[color]?.id);
+    return desc?.shortName || desc?.name || (color === BLACK ? "Black" : "White");
+  }
+
+  _finalizeGame(resignedBy) {
+    this.resignedBy = resignedBy;
+    this.status = "gameover";
+    const info = buildResultInfo(
+      this.board,
+      resignedBy,
+      this._playerDisplayName(BLACK),
+      this._playerDisplayName(WHITE)
+    );
+    this.resultInfo = info;
+    this.lastResultText = info.shortCode;
+    this._emit("gameover", {
+      resignedBy,
+      resultText: this.lastResultText,
+      resultInfo: info,
+      score: this.board.computeScoreAndOwnership(),
+    });
+    this._emitState();
   }
 
   getState() {
@@ -72,6 +163,7 @@ export class GameController extends EventTarget {
       status: this.status,
       resignedBy: this.resignedBy,
       resultText: this.lastResultText,
+      resultInfo: this.status === "gameover" ? this.resultInfo : null,
       score,
       isHumanTurn:
         this.status === "playing" &&
@@ -138,6 +230,7 @@ export class GameController extends EventTarget {
     this.lastError = null;
     this.resignedBy = null;
     this.lastResultText = "";
+    this.resultInfo = null;
 
     const n = boardSize ?? this.board.boardSize;
     const k = komi ?? this.board.komi;
@@ -265,17 +358,14 @@ export class GameController extends EventTarget {
 
   resignCurrent() {
     if (this.board.gameOver || this.resignedBy !== null) return;
-    const color = this.board.toPlay;
+    const isHva = this._isHumanColor(BLACK) !== this._isHumanColor(WHITE);
+    const color = isHva
+      ? this._isHumanColor(BLACK)
+        ? BLACK
+        : WHITE
+      : this.board.toPlay;
     this._cancelActiveTurn();
-    this.resignedBy = color;
-    this.status = "gameover";
-    this.lastResultText = formatFinalResult(this.board, this.resignedBy);
-    this._emit("gameover", {
-      resignedBy: color,
-      resultText: this.lastResultText,
-      score: this.board.computeScoreAndOwnership(),
-    });
-    this._emitState();
+    this._finalizeGame(color);
   }
 
   undo() {
@@ -287,6 +377,7 @@ export class GameController extends EventTarget {
     if (this.resignedBy !== null) {
       this.resignedBy = null;
       this.lastResultText = "";
+      this.resultInfo = null;
       this.status = this._isHumanColor(this.board.toPlay) ? "playing" : "paused";
       this._emitState();
       if (this._isHumanColor(this.board.toPlay)) this._runTurn();
@@ -305,6 +396,7 @@ export class GameController extends EventTarget {
     this.board = GoBoard.fromSnapshot(this.snapshots[targetLen - 1]);
     this.resignedBy = null;
     this.lastResultText = "";
+    this.resultInfo = null;
 
     // In AI-vs-AI, pause on undo so the user can inspect or step; in H-vs-A, stay live if human's turn
     const resumeNow = this._isHumanColor(this.board.toPlay);
@@ -390,15 +482,7 @@ export class GameController extends EventTarget {
       if (!result) return;
 
       if (result.action === "resign") {
-        this.resignedBy = color;
-        this.status = "gameover";
-        this.lastResultText = formatFinalResult(this.board, this.resignedBy);
-        this._emit("gameover", {
-          resignedBy: color,
-          resultText: this.lastResultText,
-          score: this.board.computeScoreAndOwnership(),
-        });
-        this._emitState();
+        this._finalizeGame(color);
         return;
       }
 
@@ -454,14 +538,7 @@ export class GameController extends EventTarget {
       });
 
       if (this.board.gameOver) {
-        this.status = "gameover";
-        this.lastResultText = formatFinalResult(this.board, null);
-        this._emit("gameover", {
-          resignedBy: null,
-          resultText: this.lastResultText,
-          score: this.board.computeScoreAndOwnership(),
-        });
-        this._emitState();
+        this._finalizeGame(null);
         return;
       }
 

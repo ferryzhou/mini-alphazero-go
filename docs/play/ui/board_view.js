@@ -117,13 +117,14 @@ export class BoardView {
 
   _computeGeometry(n) {
     const W = 600;
-    const pad = n >= 19 ? 34 : n >= 13 ? 38 : 44;
+    const labelMargin = n >= 19 ? 20 : n >= 13 ? 22 : 24;
+    const cell = (W - 2 * labelMargin) / n;
+    const pad = labelMargin + 0.5 * cell;
     const span = W - pad * 2;
-    const cell = n > 1 ? span / (n - 1) : span;
-    const stoneR = Math.max(10, cell * 0.468);
+    const stoneR = cell * 0.465;
     const cx = (c) => pad + c * cell;
     const cy = (r) => W - pad - r * cell; // r=0 at bottom (row 1)
-    return { W, pad, span, cell, stoneR, cx, cy };
+    return { W, pad, labelMargin, span, cell, stoneR, cx, cy };
   }
 
   render(props) {
@@ -145,7 +146,7 @@ export class BoardView {
 
   _renderStaticBoard(n) {
     this._layerBoard.innerHTML = "";
-    const { W, pad, cell, cx, cy } = this._geometry;
+    const { W, labelMargin, cell, cx, cy } = this._geometry;
 
     // Wood slab with subtle inner bevel
     el("rect", {
@@ -202,8 +203,9 @@ export class BoardView {
       }, this._layerBoard);
     }
 
-    // GTP coordinate labels
+    // GTP coordinate labels centered cleanly inside labelMargin
     const labelSize = n >= 19 ? 10.5 : n >= 13 ? 12 : 13;
+    const labelOffset = labelMargin * 0.52;
     for (let i = 0; i < n; i++) {
       const letter = GTP_COLS[i];
       const num = String(i + 1);
@@ -212,7 +214,7 @@ export class BoardView {
 
       const tTop = el("text", {
         x,
-        y: pad - (n >= 19 ? 15 : 19),
+        y: labelOffset,
         "font-size": labelSize,
         "font-weight": "700",
         fill: "rgba(62, 41, 14, 0.78)",
@@ -224,7 +226,7 @@ export class BoardView {
 
       const tBot = el("text", {
         x,
-        y: W - pad + (n >= 19 ? 16 : 20),
+        y: W - labelOffset,
         "font-size": labelSize,
         "font-weight": "700",
         fill: "rgba(62, 41, 14, 0.78)",
@@ -235,7 +237,7 @@ export class BoardView {
       tBot.textContent = letter;
 
       const tLeft = el("text", {
-        x: pad - (n >= 19 ? 17 : 22),
+        x: labelOffset,
         y,
         "font-size": labelSize,
         "font-weight": "700",
@@ -247,7 +249,7 @@ export class BoardView {
       tLeft.textContent = num;
 
       const tRight = el("text", {
-        x: W - pad + (n >= 19 ? 17 : 22),
+        x: W - labelOffset,
         y,
         "font-size": labelSize,
         "font-weight": "700",

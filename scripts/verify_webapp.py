@@ -217,6 +217,46 @@ def main():
             page.screenshot(path=str(SCRATCH_DIR / "play_mobile_dark.png"), full_page=True)
             assert not overflow, "Horizontal overflow detected on 390px mobile viewport!"
 
+            # Scenario 5: Full 5x5 AI-vs-AI game over + explicit WIN/LOSS card & resignation check
+            print("[5/5] Testing full 5x5 Game Over WIN/LOSS card & Human-vs-AI Resign ...")
+            page.set_viewport_size({"width": 1366, "height": 940})
+            page.locator("#preset-az5-vs-mcts").click()
+            page.wait_for_selector("#banner-gameover.visible", timeout=90000)
+            time.sleep(0.3)
+            headline = page.locator("#go-headline").inner_text()
+            b_badge = page.locator("#go-black-badge").inner_text().strip()
+            w_badge = page.locator("#go-white-badge").inner_text().strip()
+            slot_b = page.locator("#outcome-black").inner_text().strip()
+            slot_w = page.locator("#outcome-white").inner_text().strip()
+            chip_cls = page.locator("#turn-stone-chip").get_attribute("class") or ""
+            print(f"  5x5 gameover: headline={headline!r}, badges=({b_badge},{w_badge}), slots=({slot_b},{slot_w}), chip={chip_cls!r}")
+            assert {b_badge, w_badge} in ({"WIN", "LOSS"}, {"DRAW"}), f"Unexpected badges: {b_badge}, {w_badge}"
+            assert slot_b == b_badge and slot_w == w_badge, "Player slot outcome pills mismatch"
+            assert "Wins" in headline or "Draw" in headline, f"Unexpected headline: {headline}"
+            if b_badge == "WIN":
+                assert "black" in chip_cls
+            elif w_badge == "WIN":
+                assert "white" in chip_cls
+            set_theme("dark")
+            page.screenshot(path=str(SCRATCH_DIR / "play_gameover_5x5_dark.png"), full_page=True)
+            set_theme("light")
+            page.screenshot(path=str(SCRATCH_DIR / "play_gameover_5x5_light.png"), full_page=True)
+
+            # Verify Human vs AI Resign shows explicit White Wins by Resignation (Black LOSS, White WIN)
+            page.locator("#preset-human-vs-az7").click()
+            page.wait_for_function(
+                "() => document.querySelectorAll('#goban-container svg [data-coord]').length === 49 "
+                "&& document.querySelector('#turn-secondary')?.textContent?.includes('Your turn')",
+                timeout=45000,
+            )
+            page.locator("#btn-resign").click()
+            page.wait_for_selector("#banner-gameover.visible", timeout=5000)
+            r_head = page.locator("#go-headline").inner_text()
+            r_b = page.locator("#go-black-badge").inner_text().strip()
+            r_w = page.locator("#go-white-badge").inner_text().strip()
+            print(f"  Resign check: headline={r_head!r}, badges=({r_b},{r_w})")
+            assert r_head == "White Wins by Resignation" and r_b == "LOSS" and r_w == "WIN"
+
             # Quick smoke check that index.html link works without errors
             page.locator("header a[href='index.html']").click()
             page.wait_for_load_state("domcontentloaded")

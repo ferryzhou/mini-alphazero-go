@@ -313,7 +313,57 @@ test("GameController handles Human vs AI, AI vs AI pause/step, undo, double-pass
     await ctrl.stepOnce();
   }
   assert.equal(ctrl.getState().status, "gameover");
+  const goState = ctrl.getState();
+  assert.ok(goState.resultInfo, "Expected structured resultInfo on gameover");
+  // Moves 1..3: B@A1, W@B1, B@C1 -> B=2.0, W=1.0+komi(2.5)=3.5 -> WHITE wins!
+  assert.equal(goState.resultInfo.winner, WHITE);
+  assert.equal(goState.resultInfo.loser, BLACK);
+  assert.equal(goState.resultInfo.reason, "score");
+  assert.ok(goState.resultInfo.headline.includes("White Wins by"));
+  assert.ok(goState.resultInfo.summary.includes("DetAI"));
+
   const sgf = ctrl.exportSgf();
   assert.ok(sgf.startsWith("(;GM[1]FF[4]") && sgf.includes("SZ[5]") && sgf.includes("KM[2.5]"));
+
+  // Verify resignCurrent in Human-vs-AI always resigns the HUMAN even during AI's turn
+  await ctrl.newGame({
+    boardSize: 5,
+    komi: 2.5,
+    blackSpec: { id: "human", config: {} },
+    whiteSpec: { id: "det-ai", config: {} },
+  });
+  ctrl.playHumanMove(12); // Resolve human promise; let GameController start White's AI turn
+  await new Promise((r) => setTimeout(r, 2));
+  assert.equal(ctrl.getState().snapshot.toPlay, WHITE);
+  ctrl.resignCurrent();
+  const rState = ctrl.getState();
+  assert.equal(rState.status, "gameover");
+  assert.equal(rState.resignedBy, BLACK, "Human (Black) must be the one who resigned during AI turn");
+  assert.equal(rState.resultInfo.winner, WHITE);
+  assert.equal(rState.resultInfo.loser, BLACK);
+  assert.equal(rState.resultInfo.shortCode, "W+R");
+  assert.equal(rState.resultInfo.headline, "White Wins by Resignation");
+
   await ctrl.dispose();
+});
+
+test("runPureMcts backprop returns consistent Black winrate regardless of side to play", () => {
+  // Unconditionally alive winning Black position on 5x5: rows 0..2 with two corner eyes at (0,0) and (0,4)
+  const b = new GoBoard(5, 2.5);
+  const bMoves = [
+    1, 2, 3,
+    5, 6, 7, 8, 9,
+    10, 11, 12, 13, 14,
+  ];
+  for (const a of bMoves) {
+    b.grid[a] = BLACK;
+  }
+  b.grid[24] = WHITE;
+  b.toPlay = BLACK;
+  const resB = runPureMcts(b, { numSims: 80 });
+  assert.ok(resB.blackWinrate > 0.75, `Expected B winrate > 0.75 with B to play, got ${resB.blackWinrate}`);
+
+  b.toPlay = WHITE;
+  const resW = runPureMcts(b, { numSims: 80 });
+  assert.ok(resW.blackWinrate > 0.75, `Expected B winrate > 0.75 with W to play, got ${resW.blackWinrate}`);
 });

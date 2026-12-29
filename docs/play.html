@@ -65,8 +65,44 @@
           <button id="btn-return-live" type="button" class="btn btn-sm btn-primary">Return to Live</button>
         </div>
 
-        <div id="banner-gameover" class="status-banner gameover" role="status">
-          <span id="banner-gameover-text">Game over.</span>
+        <div id="banner-gameover" class="gameover-card" role="status" aria-live="polite">
+          <div class="go-header">
+            <div class="go-title-group">
+              <span id="go-winner-chip" class="stone-chip black" aria-hidden="true"></span>
+              <div class="go-title-text">
+                <div id="go-headline" class="go-headline">Game Over</div>
+                <div id="banner-gameover-text" class="go-summary"></div>
+              </div>
+            </div>
+            <div class="go-header-actions">
+              <span id="go-code" class="go-code">—</span>
+              <button id="btn-play-again" type="button" class="btn btn-sm btn-primary">Play Again</button>
+            </div>
+          </div>
+          <div class="go-players">
+            <div id="go-row-black" class="go-player-row">
+              <div class="go-player-id">
+                <span class="stone-dot black" aria-hidden="true"></span>
+                <span class="go-player-color">Black</span>
+                <span id="go-black-name" class="go-player-name">—</span>
+              </div>
+              <div class="go-player-meta">
+                <span id="go-black-score" class="go-player-score">—</span>
+                <span id="go-black-badge" class="outcome-pill">—</span>
+              </div>
+            </div>
+            <div id="go-row-white" class="go-player-row">
+              <div class="go-player-id">
+                <span class="stone-dot white" aria-hidden="true"></span>
+                <span class="go-player-color">White</span>
+                <span id="go-white-name" class="go-player-name">—</span>
+              </div>
+              <div class="go-player-meta">
+                <span id="go-white-score" class="go-player-score">—</span>
+                <span id="go-white-badge" class="outcome-pill">—</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div id="banner-error" class="status-banner error" role="alert">
@@ -115,6 +151,7 @@
               <span class="stone-dot black" aria-hidden="true"></span>
               <label for="select-black" class="player-slot-label">Black</label>
               <select id="select-black" class="player-select"></select>
+              <span id="outcome-black" class="outcome-pill" style="display:none"></span>
             </div>
             <div id="desc-black" class="player-desc"></div>
             <div id="settings-black" class="player-settings"></div>
@@ -125,6 +162,7 @@
               <span class="stone-dot white" aria-hidden="true"></span>
               <label for="select-white" class="player-slot-label">White</label>
               <select id="select-white" class="player-select"></select>
+              <span id="outcome-white" class="outcome-pill" style="display:none"></span>
             </div>
             <div id="desc-white" class="player-desc"></div>
             <div id="settings-white" class="player-settings"></div>

@@ -522,7 +522,15 @@ export function runPureMcts(rootBoard, options = {}) {
   };
 
   const nodes = [
-    { parent: -1, action: -1, visits: 0, wins: 0.0, children: [], untried: getUntried(rootBoard) },
+    {
+      parent: -1,
+      action: -1,
+      toPlay: rootBoard.toPlay,
+      visits: 0,
+      wins: 0.0,
+      children: [],
+      untried: getUntried(rootBoard),
+    },
   ];
 
   const cand = new Int16Array(rootBoard.numCells);
@@ -559,7 +567,15 @@ export function runPureMcts(rootBoard, options = {}) {
       nodes[cur].untried.pop();
       b.play(act);
       const childIdx = nodes.length;
-      nodes.push({ parent: cur, action: act, visits: 0, wins: 0.0, children: [], untried: getUntried(b) });
+      nodes.push({
+        parent: cur,
+        action: act,
+        toPlay: b.toPlay,
+        visits: 0,
+        wins: 0.0,
+        children: [],
+        untried: getUntried(b),
+      });
       nodes[cur].children.push(childIdx);
       cur = childIdx;
     }
@@ -589,15 +605,13 @@ export function runPureMcts(rootBoard, options = {}) {
     }
 
     const { winner } = b.computeScoreAndOwnership();
-    let curToMove = b.toPlay;
     while (cur >= 0) {
       nodes[cur].visits += 1;
       if (nodes[cur].parent >= 0) {
-        const parentColor = opponent(curToMove);
+        const parentColor = opponent(nodes[cur].toPlay);
         if (winner === parentColor) nodes[cur].wins += 1.0;
         else if (winner === 0) nodes[cur].wins += 0.5;
       }
-      curToMove = opponent(curToMove);
       cur = nodes[cur].parent;
     }
 

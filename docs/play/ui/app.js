@@ -380,6 +380,48 @@ function renderThinkingBanner(thinking) {
   }
 }
 
+function applyOutcomePill(node, outcome) {
+  if (!outcome) {
+    node.style.display = "none";
+    node.className = "outcome-pill";
+    node.textContent = "";
+    return;
+  }
+  node.style.display = "inline-flex";
+  node.className = `outcome-pill ${outcome.toLowerCase()}`;
+  node.textContent = outcome;
+}
+
+function renderGameOverCard(ri) {
+  const chip = el("go-winner-chip");
+  chip.className = `stone-chip ${ri.winner === BLACK ? "black" : ri.winner === WHITE ? "white" : "draw"}`;
+  el("go-headline").textContent = ri.headline;
+  el("go-code").textContent = ri.shortCode;
+  el("banner-gameover-text").textContent = ri.summary;
+
+  const bOutcome = ri.winner === 0 ? "DRAW" : ri.winner === BLACK ? "WIN" : "LOSS";
+  const wOutcome = ri.winner === 0 ? "DRAW" : ri.winner === WHITE ? "WIN" : "LOSS";
+
+  const rowB = el("go-row-black");
+  const rowW = el("go-row-white");
+  rowB.className = `go-player-row${ri.winner === BLACK ? " winner" : ri.loser === BLACK ? " loser" : ""}`;
+  rowW.className = `go-player-row${ri.winner === WHITE ? " winner" : ri.loser === WHITE ? " loser" : ""}`;
+
+  el("go-black-name").textContent = ri.blackName;
+  el("go-white-name").textContent = ri.whiteName;
+
+  if (ri.reason === "resign") {
+    el("go-black-score").textContent = ri.loser === BLACK ? "Resigned" : "—";
+    el("go-white-score").textContent = ri.loser === WHITE ? "Resigned" : "—";
+  } else {
+    el("go-black-score").textContent = `${ri.blackScore.toFixed(1)} pts`;
+    el("go-white-score").textContent = `${ri.whiteScore.toFixed(1)} pts (komi ${ri.komi})`;
+  }
+
+  applyOutcomePill(el("go-black-badge"), bOutcome);
+  applyOutcomePill(el("go-white-badge"), wOutcome);
+}
+
 function renderState(st) {
   const livePly = st.snapshots.length - 1;
   const shownPly = viewPly !== null ? Math.min(viewPly, livePly) : livePly;
@@ -388,51 +430,75 @@ function renderState(st) {
   const shownBoard = GoBoard.fromSnapshot(shownSnap);
   const shownScore = isReviewing ? shownBoard.computeScoreAndOwnership() : st.score;
   const shownAnalysis = st.analysisHistory[shownPly] || st.latestAnalysis;
+  const ri = st.status === "gameover" ? st.resultInfo : null;
 
   // Turn strip
   const chip = el("turn-stone-chip");
-  chip.className = `stone-chip ${shownSnap.toPlay === BLACK ? "black" : "white"}`;
   const primary = el("turn-primary-text");
   const sec = el("turn-secondary");
 
-  if (isReviewing) {
-    primary.textContent = `Reviewing move ${shownPly} / ${livePly}`;
-    sec.textContent = shownSnap.toPlay === BLACK ? "Black to play" : "White to play";
-    el("turn-spinner").style.display = "none";
-    el("download-progress-wrap").style.display = "none";
-  } else if (st.status === "gameover") {
-    primary.textContent = `Game Over — ${st.resultText}`;
-    sec.textContent = `B ${st.score.blackScore.toFixed(1)} · W ${st.score.whiteScore.toFixed(1)} (komi ${shownSnap.komi})`;
-    el("turn-spinner").style.display = "none";
-    el("download-progress-wrap").style.display = "none";
-  } else if (st.status === "idle") {
-    primary.textContent = "Loading engines…";
-    if (st.thinking) {
-      renderThinkingBanner(st.thinking);
-    } else {
-      sec.textContent = "Preparing board & players…";
-      el("turn-spinner").style.display = "inline-block";
-      el("download-progress-wrap").style.display = "none";
-    }
-  } else if (st.status === "thinking") {
-    primary.textContent = `${st.activePlayerName} thinking`;
-    renderThinkingBanner(st.thinking);
-  } else if (st.status === "paused") {
-    primary.textContent = `Paused · ${shownSnap.toPlay === BLACK ? "Black" : "White"} to play`;
-    sec.textContent = `Move ${shownSnap.moveCount} · ${st.activePlayerName}`;
+  if (!isReviewing && ri) {
+    chip.className = `stone-chip ${ri.winner === BLACK ? "black" : ri.winner === WHITE ? "white" : "draw"}`;
+    primary.textContent =
+      ri.winner === 0
+        ? "Game Over — Draw (0)"
+        : `${ri.winnerColorName} (${ri.winnerName}) Wins — ${ri.shortCode}`;
+    sec.textContent =
+      ri.reason === "resign"
+        ? `${ri.loserColorName} (${ri.loserName}) resigned`
+        : `Black ${ri.blackScore.toFixed(1)} · White ${ri.whiteScore.toFixed(1)} (komi ${ri.komi})`;
     el("turn-spinner").style.display = "none";
     el("download-progress-wrap").style.display = "none";
   } else {
-    primary.textContent = `${shownSnap.toPlay === BLACK ? "Black" : "White"} to play`;
-    sec.textContent = st.isHumanTurn
-      ? `Your turn · Move ${shownSnap.moveCount + 1}`
-      : `${st.activePlayerName} · Move ${shownSnap.moveCount + 1}`;
-    el("turn-spinner").style.display = "none";
-    el("download-progress-wrap").style.display = "none";
+    chip.className = `stone-chip ${shownSnap.toPlay === BLACK ? "black" : "white"}`;
+    if (isReviewing) {
+      primary.textContent = `Reviewing move ${shownPly} / ${livePly}`;
+      sec.textContent = shownSnap.toPlay === BLACK ? "Black to play" : "White to play";
+      el("turn-spinner").style.display = "none";
+      el("download-progress-wrap").style.display = "none";
+    } else if (st.status === "idle") {
+      primary.textContent = "Loading engines…";
+      if (st.thinking) {
+        renderThinkingBanner(st.thinking);
+      } else {
+        sec.textContent = "Preparing board & players…";
+        el("turn-spinner").style.display = "inline-block";
+        el("download-progress-wrap").style.display = "none";
+      }
+    } else if (st.status === "thinking") {
+      primary.textContent = `${st.activePlayerName} thinking`;
+      renderThinkingBanner(st.thinking);
+    } else if (st.status === "paused") {
+      primary.textContent = `Paused · ${shownSnap.toPlay === BLACK ? "Black" : "White"} to play`;
+      sec.textContent = `Move ${shownSnap.moveCount} · ${st.activePlayerName}`;
+      el("turn-spinner").style.display = "none";
+      el("download-progress-wrap").style.display = "none";
+    } else {
+      primary.textContent = `${shownSnap.toPlay === BLACK ? "Black" : "White"} to play`;
+      if (shownSnap.consecutivePasses === 1) {
+        const passer = shownSnap.toPlay === BLACK ? "White" : "Black";
+        sec.textContent = `${passer} passed · Play or click Pass to end & score`;
+      } else {
+        sec.textContent = st.isHumanTurn
+          ? `Your turn · Move ${shownSnap.moveCount + 1}`
+          : `${st.activePlayerName} · Move ${shownSnap.moveCount + 1}`;
+      }
+      el("turn-spinner").style.display = "none";
+      el("download-progress-wrap").style.display = "none";
+    }
   }
 
   el("cap-black").textContent = String(shownSnap.capturedByBlack || 0);
   el("cap-white").textContent = String(shownSnap.capturedByWhite || 0);
+
+  // Persistent WIN/LOSS/DRAW pills on Match Setup player slots
+  if (ri) {
+    applyOutcomePill(el("outcome-black"), ri.winner === 0 ? "DRAW" : ri.winner === BLACK ? "WIN" : "LOSS");
+    applyOutcomePill(el("outcome-white"), ri.winner === 0 ? "DRAW" : ri.winner === WHITE ? "WIN" : "LOSS");
+  } else {
+    applyOutcomePill(el("outcome-black"), null);
+    applyOutcomePill(el("outcome-white"), null);
+  }
 
   // Review / Game Over / Error banners
   const reviewBanner = el("banner-review");
@@ -442,12 +508,9 @@ function renderState(st) {
   }
 
   const goBanner = el("banner-gameover");
-  goBanner.classList.toggle("visible", !isReviewing && st.status === "gameover");
-  if (st.status === "gameover") {
-    el("banner-gameover-text").textContent =
-      st.resignedBy !== null
-        ? `${st.resignedBy === BLACK ? "Black" : "White"} resigned — Result: ${st.resultText}`
-        : `Final score (Tromp-Taylor): Black ${st.score.blackScore.toFixed(1)} – White ${st.score.whiteScore.toFixed(1)} (${st.resultText})`;
+  goBanner.classList.toggle("visible", !isReviewing && Boolean(ri));
+  if (ri) {
+    renderGameOverCard(ri);
   }
 
   const errBanner = el("banner-error");
@@ -518,6 +581,7 @@ function wireEvents() {
 
   el("btn-start").addEventListener("click", () => startNewGame());
   el("btn-new-game").addEventListener("click", () => startNewGame());
+  el("btn-play-again").addEventListener("click", () => startNewGame());
   el("btn-pass").addEventListener("click", () => controller.playHumanMove("pass"));
   el("btn-undo").addEventListener("click", () => {
     viewPly = null;

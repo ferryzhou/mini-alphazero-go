@@ -298,9 +298,184 @@ input {
   color: var(--text);
 }
 
+.stone-chip.draw {
+  background: linear-gradient(135deg, #16181c 49%, #f3f1eb 51%);
+  border: 1px solid var(--border-strong);
+}
+
 .status-banner.gameover {
   background: rgba(63, 185, 115, 0.12);
   border-color: var(--success);
+}
+
+.gameover-card {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--success);
+  background: linear-gradient(180deg, rgba(63, 185, 115, 0.12), var(--surface) 70%);
+  box-shadow: var(--shadow-sm);
+}
+
+.gameover-card.visible {
+  display: flex;
+}
+
+.go-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.go-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.go-title-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.go-headline {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.go-summary {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.go-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.go-code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--well);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.go-players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .go-players {
+    grid-template-columns: 1fr;
+  }
+}
+
+.go-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--well);
+}
+
+.go-player-row.winner {
+  border-color: rgba(63, 185, 115, 0.55);
+  background: rgba(63, 185, 115, 0.09);
+}
+
+.go-player-row.loser {
+  opacity: 0.88;
+}
+
+.go-player-id {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.go-player-color {
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.go-player-name {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.go-player-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.go-player-score {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.outcome-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.outcome-pill.win {
+  background: rgba(63, 185, 115, 0.18);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.outcome-pill.loss {
+  background: rgba(226, 100, 100, 0.14);
+  border-color: rgba(226, 100, 100, 0.55);
+  color: var(--danger);
+}
+
+.outcome-pill.draw {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
 }
 
 .progress-track {
