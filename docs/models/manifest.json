@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "local_models": [
+    {
+      "id": "az-5x5",
+      "name": "Mini-AlphaZero 5\u00d75 (tiny)",
+      "board_size": 5,
+      "komi": 2.5,
+      "params": 187349,
+      "path": "models/az_5x5_tiny.onnx",
+      "size_bytes": 760156,
+      "sha256": "3507b6e14e966e9e15acda0b1af0e349a0eeb6a122eb020d8fb01fac5c834768",
+      "opset": 17,
+      "precision": "fp32",
+      "max_parity_diff": 4.291534423828125e-06,
+      "meta": {
+        "iter": 24,
+        "elapsed_sec": 215.28,
+        "komi": 2.5,
+        "games_finished": 909,
+        "total_samples": 7091,
+        "total_evals": 1314630,
+        "grad_steps": 464
+      }
+    },
+    {
+      "id": "az-7x7",
+      "name": "Mini-AlphaZero 7\u00d77 (tiny)",
+      "board_size": 7,
+      "komi": 7.5,
+      "params": 187349,
+      "path": "models/az_7x7_tiny.onnx",
+      "size_bytes": 760156,
+      "sha256": "f2ee4dc712f9e6faa3cc22e964a09d0730afa62b6f9a04a101fc315e7dc9b1ed",
+      "opset": 17,
+      "precision": "fp32",
+      "max_parity_diff": 4.76837158203125e-06,
+      "meta": {
+        "iter": 22,
+        "elapsed_sec": 567.35,
+        "komi": 7.5,
+        "games_finished": 736,
+        "total_samples": 10114,
+        "total_evals": 2570634,
+        "grad_steps": 644
+      }
+    }
+  ],
+  "online_models": [
+    {
+      "id": "katago-b10c128-fp16",
+      "name": "KataGo b10c128 (Online, FP16)",
+      "precision": "fp16",
+      "url": "https://huggingface.co/dlwj/gobanlens-v3/resolve/main/katago_b10c128_fp16.onnx",
+      "size_bytes": 6059041,
+      "sha256": "c543b8fd3b30318c0aeee76a78d3b5ac12d0242925563b814121e399ab7c82c5",
+      "license": "MIT",
+      "source": "https://huggingface.co/dlwj/gobanlens-v3",
+      "upstream": "kata1-b10c128-s1141046784-d204142634 (KataGo / David Wu et al.)"
+    },
+    {
+      "id": "katago-b10c128-int8",
+      "name": "KataGo b10c128 (Online, INT8)",
+      "precision": "int8",
+      "url": "https://huggingface.co/dlwj/gobanlens-v3/resolve/main/katago_b10c128_int8.onnx",
+      "size_bytes": 3344721,
+      "sha256": "e49fe8199a5338cdbfaab28da618e9e27643af478c49580eb3b53a63806f3717",
+      "license": "MIT",
+      "source": "https://huggingface.co/dlwj/gobanlens-v3",
+      "upstream": "kata1-b10c128-s1141046784-d204142634 (KataGo / David Wu et al.)"
+    }
+  ]
+}

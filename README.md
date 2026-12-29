@@ -2,6 +2,7 @@
 
 A fast, configurable-board-size (`5×5`, `7×7`, `9×9`, up to `19×19`) **AlphaZero Go** implementation enhanced with **KataGo sample-efficiency accelerators**, built to push playing strength as far as possible on limited CPU resources (4 Intel Xeon vCPUs, no GPU).
 
+- **Play in the Browser (Zero Backend — Mini-AlphaZero + Online KataGo):** https://ferryzhou.github.io/mini-alphazero-go/play.html
 - **Interactive System Explorer (Live Demo):** https://ferryzhou.github.io/mini-alphazero-go/
 - **Concrete End-to-End Examples:** https://ferryzhou.github.io/mini-alphazero-go/examples.html
 - **Full Benchmark & Game Replay Report:** https://ferryzhou.github.io/mini-alphazero-go/report.html
@@ -167,3 +168,10 @@ PYTHONPATH=. .venv/bin/python -m azgo.play \
 PYTHONPATH=. .venv/bin/python -m azgo.gtp \
   --checkpoint runs/exp_7x7_katago/checkpoints/final.pt --sims 128
 ```
+
+### 7. Play in the Browser (Zero Backend)
+Open `https://ferryzhou.github.io/mini-alphazero-go/play.html` (or serve `docs/` locally with `python3 -m http.server -d docs 8000`). The UI (`docs/play/ui/`) is decoupled from the pluggable `GoPlayer` interface (`docs/play/core/player_interface.js`):
+- **Local Mini-AlphaZero (`5×5`, `7×7`)**: exported via `scripts/export_onnx.py` to `docs/models/az_5x5_tiny.onnx` and `docs/models/az_7x7_tiny.onnx` (760 KB each, FP32, `max_diff < 5e-6`).
+- **Online KataGo `b10c128` (`7×7`, `9×9`, `13×13`, `19×19`)**: streamed client-side from Hugging Face ([`dlwj/gobanlens-v3`](https://huggingface.co/dlwj/gobanlens-v3), MIT License, official `kata1-b10c128` weights) and cached via the browser Cache API. Runs on WebGPU when available, with automatic fallback to single-threaded WASM.
+- **Baselines & BYO Models**: built-in eye-preserving Pure MCTS (UCT), eye-safe Random, and local `.onnx` file loading.
+
